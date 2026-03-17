@@ -56,11 +56,13 @@ function normalizeAuthUser(user: unknown): AuthUser | null {
 
   const id = asString(user['id']) ?? asString(user['sub']);
   const email = asString(user['email']);
+  const username = asString(user['username']);
 
   return {
     role,
     ...(id ? { id } : {}),
     ...(email ? { email } : {}),
+    ...(username ? {username} : {})
   };
 }
 

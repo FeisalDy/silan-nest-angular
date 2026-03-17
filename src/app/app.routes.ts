@@ -27,10 +27,6 @@ export const routes: Routes = [
       import('./features/novels/novel-detail/novel-detail.page').then((m) => m.NovelDetailPage),
   },
   {
-    path: 'chapter/:id',
-    redirectTo: 'browse',
-  },
-  {
     path: 'login',
     loadComponent: () => import('./features/auth/login/login.page').then((m) => m.LoginPage),
   },

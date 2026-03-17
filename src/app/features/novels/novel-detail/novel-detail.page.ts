@@ -10,7 +10,7 @@ import { NovelsFeatureStore } from '../novels-feature.store';
 
 @Component({
   selector: 'app-novel-detail-page',
-  imports: [ReactiveFormsModule, SepiaCardComponent, SepiaButtonComponent, SepiaInputComponent],
+  imports: [ReactiveFormsModule, SepiaCardComponent, SepiaButtonComponent],
   template: `
     <main class="page-shell">
       @if (store.selectedNovel(); as novel) {
