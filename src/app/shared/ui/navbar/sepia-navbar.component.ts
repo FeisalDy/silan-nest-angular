@@ -35,7 +35,7 @@ type AppTheme = 'sepia' | 'light' | 'dark';
               type="search"
               class="global-search-input"
               aria-label="Search novels"
-              placeholder="Search novels, aliases, authors..."
+              placeholder="Search novels, aliases..."
               [value]="searchStore.query()"
               (input)="onSearchInput($event)"
               (focus)="showQuickResults.set(true)"
@@ -66,13 +66,14 @@ type AppTheme = 'sepia' | 'light' | 'dark';
           @if (isEditorOrAdmin()) {
             <button type="button" class="icon-btn" (click)="goToAdmin()">Dashboard</button>
           }
-          <button type="button" class="icon-btn" (click)="cycleTheme()">Theme: {{ activeTheme() }}</button>
+<!--          TODO: Fix the other theme-->
+<!--          <button type="button" class="icon-btn" (click)="cycleTheme()">Theme: {{ activeTheme() }}</button>-->
           <button type="button" class="icon-btn" (click)="goToProfile()">
             {{ authState.isAuthenticated() ? 'Profile' : 'Login' }}
           </button>
-          @if (authState.isAuthenticated()) {
-            <button type="button" class="icon-btn" (click)="logout()">Logout</button>
-          }
+<!--          @if (authState.isAuthenticated()) {-->
+<!--            <button type="button" class="icon-btn" (click)="logout()">Logout</button>-->
+<!--          }-->
         </div>
       </div>
 
@@ -87,7 +88,6 @@ type AppTheme = 'sepia' | 'light' | 'dark';
           >
             Search
           </button>
-          <button type="button" class="icon-btn" (click)="goToProfile()">Profile</button>
           <button
             type="button"
             class="icon-btn"
@@ -109,7 +109,7 @@ type AppTheme = 'sepia' | 'light' | 'dark';
           </div>
 
           <label class="global-search-wrap mobile-search-wrap">
-            <span class="search-prefix">Search</span>
+<!--            <span class="search-prefix">Search</span>-->
             <input
               type="search"
               class="global-search-input"
@@ -120,6 +120,7 @@ type AppTheme = 'sepia' | 'light' | 'dark';
             />
           </label>
 
+          @if(searchStore.query() || searchStore.error()){
           <div class="quick-results-panel mobile-results">
             @if (searchStore.isLoading()) {
               <p>Searching...</p>
@@ -133,10 +134,11 @@ type AppTheme = 'sepia' | 'light' | 'dark';
                   <small>{{ novel.author?.name || 'Unknown author' }}</small>
                 </a>
               } @empty {
-                <p>Type to see quick results.</p>
+                <p>No quick results found.</p>
               }
             }
           </div>
+          }
         </div>
       </section>
     }
@@ -152,7 +154,8 @@ type AppTheme = 'sepia' | 'light' | 'dark';
         @if (isEditorOrAdmin()) {
           <a routerLink="/admin" (click)="searchStore.closeMobileMenu()">Dashboard</a>
         }
-        <button type="button" class="mobile-menu-action" (click)="cycleTheme()">Theme: {{ activeTheme() }}</button>
+<!--        TODO: fix other theme-->
+<!--        <button type="button" class="mobile-menu-action" (click)="cycleTheme()">Theme: {{ activeTheme() }}</button>-->
         @if (authState.isAuthenticated()) {
           <button type="button" class="mobile-menu-action" (click)="onMobileLogout()">Logout</button>
         }

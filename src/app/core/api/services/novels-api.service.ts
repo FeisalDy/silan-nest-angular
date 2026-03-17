@@ -25,7 +25,11 @@ export class NovelsApiService {
   private readonly apiBaseUrl = inject(API_BASE_URL);
 
   async findOne(identifier: string): Promise<NovelDto> {
-    return firstValueFrom(this.http.get<NovelDto>(joinApiUrl(this.apiBaseUrl, `/novels/${identifier}`)));
+    const novel = await firstValueFrom(
+      this.http.get<NovelDto>(joinApiUrl(this.apiBaseUrl, `/novels/${identifier}`)),
+    );
+
+    return normalizeNovelDto(novel, this.apiBaseUrl);
   }
 
   async findAll(query: NovelListQuery = {}): Promise<NovelListResponse> {
@@ -34,7 +38,7 @@ export class NovelsApiService {
       this.http.get<unknown>(joinApiUrl(this.apiBaseUrl, '/novels'), { params }),
     );
 
-    return normalizeNovelListResponse(response, query);
+    return normalizeNovelListResponse(response, query, this.apiBaseUrl);
   }
 
   paginateNovels(query: NovelListQuery = {}): Promise<NovelListResponse> {
@@ -134,9 +138,13 @@ function buildNovelQueryParams(query: NovelListQuery): HttpParams {
   return params;
 }
 
-function normalizeNovelListResponse(payload: unknown, query: NovelListQuery): NovelListResponse {
+function normalizeNovelListResponse(
+  payload: unknown,
+  query: NovelListQuery,
+  apiBaseUrl: string,
+): NovelListResponse {
   if (Array.isArray(payload)) {
-    const data = payload.filter(isNovelDto);
+    const data = payload.filter(isNovelDto).map((novel) => normalizeNovelDto(novel, apiBaseUrl));
     const page = query.page ?? 1;
     const take = query.take ?? (data.length || 10);
 
@@ -154,7 +162,9 @@ function normalizeNovelListResponse(payload: unknown, query: NovelListQuery): No
   }
 
   if (isObject(payload) && Array.isArray(payload['data'])) {
-    const data = payload['data'].filter(isNovelDto);
+    const data = payload['data']
+      .filter(isNovelDto)
+      .map((novel) => normalizeNovelDto(novel, apiBaseUrl));
     const meta = normalizePaginationMeta(payload['meta'], query, data.length);
 
     return { data, meta };
@@ -164,6 +174,53 @@ function normalizeNovelListResponse(payload: unknown, query: NovelListQuery): No
     data: [],
     meta: normalizePaginationMeta(undefined, query, 0),
   };
+}
+
+function normalizeNovelDto(novel: NovelDto, apiBaseUrl: string): NovelDto {
+  return {
+    ...novel,
+    coverUrl: toUploadFileUrl(novel.coverUrl, apiBaseUrl),
+  };
+}
+
+function toUploadFileUrl(rawCoverUrl: string | null, apiBaseUrl: string): string | null {
+  if (!rawCoverUrl) {
+    return null;
+  }
+
+  if (isAbsoluteUrl(rawCoverUrl)) {
+    return rawCoverUrl;
+  }
+
+  if (rawCoverUrl.startsWith('/uploads/') || rawCoverUrl.startsWith('uploads/')) {
+    const pathFromUploadsRoot = rawCoverUrl.replace(/^\/?uploads\//, '');
+    return buildUploadAssetUrl(apiBaseUrl, pathFromUploadsRoot);
+  }
+
+  return buildUploadAssetUrl(apiBaseUrl, rawCoverUrl);
+}
+
+function buildUploadAssetUrl(apiBaseUrl: string, uploadPath: string): string {
+  const originBaseUrl = `${new URL(apiBaseUrl).origin}/`;
+  const normalizedPath = uploadPath
+    .split('/')
+    .filter(Boolean)
+    .map(encodePathSegment)
+    .join('/');
+
+  return new URL(`uploads/${normalizedPath}`, originBaseUrl).toString();
+}
+
+function encodePathSegment(segment: string): string {
+  try {
+    return encodeURIComponent(decodeURIComponent(segment));
+  } catch {
+    return encodeURIComponent(segment);
+  }
+}
+
+function isAbsoluteUrl(value: string): boolean {
+  return /^[a-z][a-z\d+\-.]*:/i.test(value) || value.startsWith('//');
 }
 
 function normalizeChapterListResponse(payload: unknown): ChapterListResponse {

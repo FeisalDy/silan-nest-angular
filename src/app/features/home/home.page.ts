@@ -9,8 +9,9 @@ import { NovelsFeatureStore } from '../novels/novels-feature.store';
   imports: [RouterLink, SepiaButtonComponent, SepiaCardComponent],
   template: `
     <main class="page-shell home-shell">
-      <app-sepia-card title="The Sepia Scholar" subtitle="Focused reading in a calm, warm layout.">
-        @if (store.discoveryError()) {
+<!--      <app-sepia-card title="The Sepia Scholar" subtitle="Focused reading in a calm, warm layout.">-->
+      <app-sepia-card>
+      @if (store.discoveryError()) {
           <p class="error-text" aria-live="polite">{{ store.discoveryError() }}</p>
         } @else if (store.discoveryLoading()) {
           <p class="state-note" aria-live="polite">Loading discovery feed...</p>
