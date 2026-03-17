@@ -5,7 +5,6 @@ import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL, joinApiUrl } from '../api.config';
 import { AuthSessionDto, CreateUserDto, LoginDto, RawLoginResponse } from '../models/auth.models';
 import { AuthUser, UserRole } from '../models/user.models';
-import { parseUserFromToken } from '../../auth/jwt-user.util';
 
 @Injectable({ providedIn: 'root' })
 export class AuthApiService {
@@ -29,7 +28,7 @@ export class AuthApiService {
 
 function normalizeAuthSession(response: RawLoginResponse): AuthSessionDto {
   if (typeof response === 'string') {
-    return { token: response, user: parseUserFromToken(response) };
+    return { token: response, user: null };
   }
 
   const token = response.token ?? response.accessToken ?? response.jwt;
@@ -40,7 +39,7 @@ function normalizeAuthSession(response: RawLoginResponse): AuthSessionDto {
 
   return {
     token,
-    user: normalizeAuthUser(response.user) ?? parseUserFromToken(token),
+    user: normalizeAuthUser(response.user),
   };
 }
 
