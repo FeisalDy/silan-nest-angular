@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 
 import { SepiaButtonComponent } from '../../../shared/ui/button/sepia-button.component';
 import { SepiaCardComponent } from '../../../shared/ui/card/sepia-card.component';
@@ -10,11 +10,11 @@ import { NovelsFeatureStore } from '../novels-feature.store';
 
 @Component({
   selector: 'app-browse-page',
-  imports: [ReactiveFormsModule, SepiaButtonComponent, SepiaCardComponent, SepiaInputComponent],
+  imports: [ReactiveFormsModule, SepiaButtonComponent, SepiaCardComponent, SepiaInputComponent, RouterLink],
   template: `
     <main class="page-shell">
       <app-sepia-card title="Browse Novels" subtitle="Discover your next read.">
-        <form class="form-stack" (submit)="onSearch($event)">
+        <form class="form-stack mt-4" (submit)="onSearch($event)">
           <app-sepia-input
             label="Search"
             type="search"
@@ -22,7 +22,7 @@ import { NovelsFeatureStore } from '../novels-feature.store';
             placeholder="Search title or keyword"
             [formControl]="searchControl"
           />
-          <app-sepia-button type="submit" label="Search" [loading]="store.browseLoading()" />
+          <app-sepia-button type="submit" label="Search" [loading]="store.browseLoading()"/>
         </form>
 
         @if (store.browseError()) {
@@ -35,31 +35,14 @@ import { NovelsFeatureStore } from '../novels-feature.store';
           @for (novel of store.browseItems(); track novel.id) {
             <app-sepia-card variant="subtle">
               <article class="browse-item-grid">
-                <img [src]="novel.coverUrl || fallbackCover" [alt]="novel.title" class="browse-cover" />
+                <img [src]="novel.coverUrl || fallbackCover" [alt]="novel.title" class="browse-cover"/>
 
-                <div>
+                <a [routerLink]="['/novel', novel.slug || novel.id]">
                   <h3 class="browse-title">{{ novel.title }}</h3>
-                  <p class="browse-meta">{{ novel.status || 'unknown' }} - {{ novel.languageCode || 'n/a' }}</p>
+                  <p class="browse-meta">{{ novel.status || 'unknown' }}</p>
                   <p class="browse-synopsis">{{ novel.synopsis || 'No synopsis available yet.' }}</p>
-
-                  <div class="browse-author-row">
-                    <img
-                      [src]="novel.author?.photoUrl || fallbackAuthorPhoto"
-                      [alt]="novel.author?.name || 'Author profile'"
-                      class="browse-author-avatar"
-                    />
-                    <span>{{ novel.author?.name || 'Unknown author' }}</span>
-                  </div>
-                </div>
+                </a>
               </article>
-
-              <div card-actions class="mt-4">
-                <app-sepia-button
-                  label="Open details"
-                  variant="ghost"
-                  (pressed)="openNovel(novel.slug || novel.id)"
-                />
-              </div>
             </app-sepia-card>
           } @empty {
             @if (!store.browseLoading()) {
@@ -68,7 +51,7 @@ import { NovelsFeatureStore } from '../novels-feature.store';
           }
         </section>
 
-        <div card-actions class="mt-6 flex gap-3 items-center">
+        <div card-actions class="mt-6 mb-4 flex gap-3 items-center justify-center">
           <span class="state-note">Page {{ store.query().page ?? 1 }}</span>
           <app-sepia-button
             label="Previous"
@@ -154,4 +137,3 @@ function parsePositiveNumber(value: string | null): number | undefined {
   const parsed = Number(value);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }
-

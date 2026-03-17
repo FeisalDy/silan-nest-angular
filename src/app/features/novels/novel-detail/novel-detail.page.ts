@@ -14,70 +14,43 @@ import { NovelsFeatureStore } from '../novels-feature.store';
   template: `
     <main class="page-shell">
       @if (store.selectedNovel(); as novel) {
-        <section class="novel-detail-layout">
-          <app-sepia-card class="novel-hub-header" variant="subtle">
-            <section class="novel-hub-grid">
-              <img [src]="novel.coverUrl || fallbackCover" [alt]="novel.title" class="novel-cover" />
-              <div class="novel-hub-main">
-                <p class="novel-kicker">Novel Hub</p>
-                <h1 class="novel-title">{{ novel.title }}</h1>
+        <app-sepia-card class="novel-hub-header" variant="subtle">
+          <section class="novel-hub-grid">
+            <img [src]="novel.coverUrl || fallbackCover" [alt]="novel.title" class="novel-cover"/>
+            <div class="novel-hub-main">
+              <p class="novel-kicker">Novel Hub</p>
+              <h1 class="novel-title">{{ novel.title }}</h1>
 
-                <div class="novel-meta-row">
-                  <span class="novel-meta-chip">{{ novel.status || 'unknown' }}</span>
-                  <span class="novel-meta-chip">{{ novel.languageCode || 'n/a' }}</span>
-                  @if (novel.author?.name) {
-                    <span class="novel-meta-chip">By {{ novel.author?.name }}</span>
-                  }
-                </div>
-
-                <p class="novel-synopsis">{{ novel.synopsis || 'No synopsis available yet.' }}</p>
-
-                @if (novel.aliases?.length) {
-                  <div class="novel-aliases-wrap">
-                    <span class="novel-alias-label">Aliases</span>
-                    <div class="novel-aliases-row">
-                      @for (alias of novel.aliases; track alias) {
-                        <span class="novel-alias-chip">{{ alias }}</span>
-                      }
-                    </div>
-                  </div>
+              <div class="novel-meta-row">
+                <span class="novel-meta-chip">{{ novel.status || 'unknown' }}</span>
+                <!--                  <span class="novel-meta-chip">{{ novel.languageCode || 'n/a' }}</span>-->
+                @if (novel.author?.name) {
+                  <span class="novel-meta-chip">By {{ novel.author?.name }}</span>
                 }
+              </div>
 
-                <div class="reader-toolbar mt-4">
-                  <app-sepia-button label="Start Reading" (pressed)="startReading()" />
-                  <app-sepia-button label="Back to Browse" variant="ghost" (pressed)="goBrowse()" />
+              <p class="novel-synopsis">{{ novel.synopsis || 'No synopsis available yet.' }}</p>
+
+              @if (novel.aliases?.length) {
+                <div class="novel-aliases-wrap">
+                  <span class="novel-alias-label">Aliases</span>
+                  <div class="novel-aliases-row">
+                    @for (alias of novel.aliases; track alias) {
+                      <span class="novel-alias-chip">{{ alias }}</span>
+                    }
+                  </div>
                 </div>
+              }
+
+              <div class="reader-toolbar mt-4">
+                <app-sepia-button label="Start Reading" (pressed)="startReading()"/>
+                <app-sepia-button label="Back to Browse" variant="ghost" (pressed)="goBrowse()"/>
               </div>
-            </section>
-          </app-sepia-card>
+            </div>
+          </section>
+        </app-sepia-card>
 
-          <app-sepia-card class="author-spotlight-card" title="Author Profile" variant="subtle">
-            <section class="author-spotlight">
-              <img
-                [src]="novel.author?.photoUrl || fallbackAuthorPhoto"
-                [alt]="novel.author?.name || 'Author profile'"
-                class="author-avatar"
-              />
-              <div>
-                <h3 class="author-name">{{ novel.author?.name || 'Unknown author' }}</h3>
-                <p class="author-bio">{{ novel.author?.biography || 'Biography not provided yet.' }}</p>
-              </div>
-            </section>
-          </app-sepia-card>
-        </section>
-
-        <app-sepia-card title="Table of Contents" subtitle="Choose where to start." class="mt-6">
-          <form class="form-stack" (submit)="applyTocSearch($event)">
-            <app-sepia-input
-              label="Filter chapters"
-              type="search"
-              autocomplete="off"
-              placeholder="Search chapter title"
-              [formControl]="tocSearchControl"
-            />
-            <app-sepia-button type="submit" label="Apply" variant="ghost" />
-          </form>
-
+        <app-sepia-card title="Table of Contents" class="mt-6">
           <section class="grid gap-3">
             @for (chapter of store.novelChapters(); track chapter.id) {
               <a
@@ -86,8 +59,8 @@ import { NovelsFeatureStore } from '../novels-feature.store';
                 (click)="openChapter($event, chapter.novelId, chapter.volumeNumber, chapter.chapterNumber, chapter.chapterSubNumber)"
               >
                 <strong>
-                  Vol {{ chapter.volumeNumber }} - Ch {{ chapter.chapterNumber }}.{{ chapter.chapterSubNumber }}
-                </strong>
+                  Vol {{ chapter.volumeNumber }} -
+                  Ch {{ chapter.chapterNumber }}{{ chapter.chapterSubNumber !== 0 ? '.' + chapter.chapterSubNumber : '' }}</strong>
                 <small>{{ chapter.title || 'Untitled chapter' }}</small>
               </a>
             } @empty {

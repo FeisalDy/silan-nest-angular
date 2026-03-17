@@ -12,7 +12,7 @@ import { ReaderFeatureStore, ReaderTheme } from './reader-feature.store';
   imports: [SepiaButtonComponent, SepiaCardComponent],
   template: `
     <main class="page-shell reader-page-shell">
-      <app-sepia-card title="Reader" subtitle="Focus mode for long-form reading">
+      <app-sepia-card>
         @if (store.settingsOpen()) {
           <section class="reader-settings">
             <div class="reader-setting-group">

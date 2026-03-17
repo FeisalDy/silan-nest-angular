@@ -4,6 +4,9 @@ import { MatCardModule } from '@angular/material/card';
 @Component({
   selector: 'app-sepia-card',
   imports: [MatCardModule],
+  host: {
+    class: 'block'
+  },
   template: `
     <mat-card class="sepia-card" [class.sepia-card-subtle]="variant() === 'subtle'">
       @if (title()) {

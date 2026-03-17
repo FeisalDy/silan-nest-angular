@@ -48,9 +48,9 @@ body {
   padding: 1.5rem 1.25rem 2.5rem;
 }
 
-.app-content-shell {
-  padding-top: 1rem;
-}
+/*.app-content-shell {*/
+/*  padding-top: 1rem;*/
+/*}*/
 
 .app-navbar {
   position: sticky;
@@ -266,7 +266,7 @@ body {
 .form-stack {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  /*gap: 0.75rem;*/
 }
 
 .error-text {
@@ -326,11 +326,14 @@ a {
   width: 100%;
 }
 
-.sepia-field .mdc-notched-outline__leading,
-.sepia-field .mdc-notched-outline__notch,
-.sepia-field .mdc-notched-outline__trailing {
-  border-color: rgba(93, 64, 55, 0.35) !important;
+.sepia-field .mdc-notched-outline {
+  color: rgba(93, 64, 55, 0.35); /* key fix */
 }
+/*.sepia-field .mdc-notched-outline__leading,*/
+/*.sepia-field .mdc-notched-outline__notch,*/
+/*.sepia-field .mdc-notched-outline__trailing {*/
+/*  border-color: rgba(93, 64, 55, 0.35) !important;*/
+/*}*/
 
 .sepia-field .mat-mdc-input-element {
   color: var(--silan-ink);
@@ -626,6 +629,11 @@ a {
   padding: 0.22rem 0.62rem;
   font-size: 0.78rem;
   background: rgba(253, 250, 243, 0.65);
+
+  display: inline-flex;        /* key */
+  align-items: center;         /* vertical center */
+  justify-content: center;     /* horizontal center */
+  text-align: center;          /* fallback for text */
 }
 
 .novel-synopsis {

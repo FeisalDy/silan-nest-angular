@@ -7,7 +7,7 @@ import { SepiaNavbarComponent } from './shared/ui/navbar/sepia-navbar.component'
   imports: [RouterOutlet, SepiaNavbarComponent],
   template: `
     <app-sepia-navbar />
-    <section class="app-content-shell">
+    <section>
       <router-outlet />
     </section>
   `,
