@@ -55,4 +55,3 @@ export interface ImportNovelResponse {
   jobId?: string;
   message?: string;
 }
-

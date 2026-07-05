@@ -70,4 +70,3 @@ describe('AdminImportQueueStore', () => {
     expect(store.progressBarColor('queued')).toBe('accent');
   });
 });
-

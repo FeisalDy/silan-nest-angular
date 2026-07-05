@@ -115,4 +115,3 @@ function normalizeRole(role: unknown): AuthUser['role'] | null {
     ? normalized
     : null;
 }
-

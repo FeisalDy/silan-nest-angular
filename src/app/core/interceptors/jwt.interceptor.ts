@@ -31,4 +31,3 @@ export const jwtInterceptor: HttpInterceptorFn = (request, next) => {
     return () => subscription.unsubscribe();
   });
 };
-

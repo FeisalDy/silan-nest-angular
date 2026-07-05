@@ -61,4 +61,3 @@ describe('NovelsFeatureStore', () => {
     expect(store.browseMeta().itemCount).toBe(1);
   });
 });
-

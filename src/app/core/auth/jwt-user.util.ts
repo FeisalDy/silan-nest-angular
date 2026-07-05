@@ -54,4 +54,3 @@ function normalizeRole(value: unknown): AuthUser['role'] | null {
   const normalized = value.toUpperCase();
   return isRole(normalized) ? normalized : null;
 }
-

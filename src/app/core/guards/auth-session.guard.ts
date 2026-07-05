@@ -20,4 +20,3 @@ export const authSessionGuard: CanActivateFn = () => {
 
   return router.createUrlTree(['/login']);
 };
-

@@ -1,6 +1,6 @@
-import {Routes} from '@angular/router';
-import {authSessionGuard} from './core/guards/auth-session.guard';
-import {roleGuard} from './core/guards/role.guard';
+import { Routes } from '@angular/router';
+import { authSessionGuard } from './core/guards/auth-session.guard';
+import { roleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
   {

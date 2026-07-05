@@ -17,4 +17,3 @@ describe('SepiaInputComponent', () => {
     expect(input.value).toBe('reader@silan.app');
   });
 });
-

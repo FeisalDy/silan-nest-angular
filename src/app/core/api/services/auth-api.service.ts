@@ -62,7 +62,7 @@ function normalizeAuthUser(user: unknown): AuthUser | null {
     role,
     ...(id ? { id } : {}),
     ...(email ? { email } : {}),
-    ...(username ? {username} : {})
+    ...(username ? { username } : {}),
   };
 }
 
@@ -84,5 +84,3 @@ function isObject(value: unknown): value is Record<string, unknown> {
 function asString(value: unknown): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined;
 }
-
-

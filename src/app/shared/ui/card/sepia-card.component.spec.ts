@@ -17,4 +17,3 @@ describe('SepiaCardComponent', () => {
     expect(title?.textContent).toContain('Silan');
   });
 });
-

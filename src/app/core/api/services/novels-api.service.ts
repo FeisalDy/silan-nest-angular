@@ -45,10 +45,15 @@ export class NovelsApiService {
     return this.findAll(query);
   }
 
-  async findChaptersByNovelId(novelId: string, query: NovelListQuery = {}): Promise<ChapterListResponse> {
+  async findChaptersByNovelId(
+    novelId: string,
+    query: NovelListQuery = {},
+  ): Promise<ChapterListResponse> {
     const params = buildNovelQueryParams(query);
     const response = await firstValueFrom(
-      this.http.get<unknown>(joinApiUrl(this.apiBaseUrl, `/novels/${novelId}/chapters`), { params }),
+      this.http.get<unknown>(joinApiUrl(this.apiBaseUrl, `/novels/${novelId}/chapters`), {
+        params,
+      }),
     );
 
     return normalizeChapterListResponse(response);
@@ -84,7 +89,11 @@ export class NovelsApiService {
 
   getChapterByAddress(novelId: string, chapterAddress: ChapterAddress): Promise<ChapterDto> {
     if (chapterAddress.chapterSubNumber === undefined) {
-      return this.getMainChapter(novelId, chapterAddress.volumeNumber, chapterAddress.chapterNumber);
+      return this.getMainChapter(
+        novelId,
+        chapterAddress.volumeNumber,
+        chapterAddress.chapterNumber,
+      );
     }
 
     return this.getSubChapter(
@@ -202,11 +211,7 @@ function toUploadFileUrl(rawCoverUrl: string | null, apiBaseUrl: string): string
 
 function buildUploadAssetUrl(apiBaseUrl: string, uploadPath: string): string {
   const originBaseUrl = `${new URL(apiBaseUrl).origin}/`;
-  const normalizedPath = uploadPath
-    .split('/')
-    .filter(Boolean)
-    .map(encodePathSegment)
-    .join('/');
+  const normalizedPath = uploadPath.split('/').filter(Boolean).map(encodePathSegment).join('/');
 
   return new URL(`uploads/${normalizedPath}`, originBaseUrl).toString();
 }
@@ -263,7 +268,8 @@ function normalizePaginationMeta(
 ): NovelListResponse['meta'] {
   const page = readNumber(payload, 'page') ?? query.page ?? 1;
   const take = readNumber(payload, 'take') ?? query.take ?? Math.max(1, fallbackTotal || 10);
-  const itemCount = readNumber(payload, 'itemCount') ?? readNumber(payload, 'total') ?? fallbackTotal;
+  const itemCount =
+    readNumber(payload, 'itemCount') ?? readNumber(payload, 'total') ?? fallbackTotal;
   const pageCount = readNumber(payload, 'pageCount') ?? Math.max(1, Math.ceil(itemCount / take));
   const hasPreviousPage = readBoolean(payload, 'hasPreviousPage') ?? page > 1;
   const hasNextPage = readBoolean(payload, 'hasNextPage') ?? page < pageCount;
@@ -397,4 +403,3 @@ export function toChapterAddress(point: ChapterNavigationPointDto): ChapterAddre
     chapterSubNumber: point.chapterSubNumber,
   };
 }
-

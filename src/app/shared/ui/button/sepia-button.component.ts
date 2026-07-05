@@ -40,6 +40,3 @@ export class SepiaButtonComponent {
   readonly loadingLabel = input('Working...');
   readonly pressed = output<void>();
 }
-
-
-

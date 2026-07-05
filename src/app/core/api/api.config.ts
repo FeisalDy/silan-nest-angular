@@ -10,4 +10,3 @@ export function joinApiUrl(baseUrl: string, path: string): string {
 function withTrailingSlash(url: string): string {
   return url.endsWith('/') ? url : `${url}/`;
 }
-

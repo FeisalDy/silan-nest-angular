@@ -177,7 +177,9 @@ body {
   background: var(--silan-card-bg);
   color: var(--silan-ink);
   cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.2s ease;
+  transition:
+    transform 0.15s ease,
+    background-color 0.2s ease;
 }
 
 .icon-btn:hover {
@@ -288,7 +290,9 @@ a {
   color: var(--silan-ink);
   border-radius: 1rem;
   box-shadow: var(--silan-surface-shadow);
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
 .sepia-card-subtle.mat-mdc-card {
@@ -298,7 +302,9 @@ a {
 .sepia-action.mdc-button.mat-mdc-unelevated-button {
   background: var(--silan-earth);
   color: #fdf7ed;
-  transition: transform 0.16s ease, filter 0.2s ease;
+  transition:
+    transform 0.16s ease,
+    filter 0.2s ease;
 }
 
 .sepia-action-secondary.mdc-button.mat-mdc-unelevated-button {
@@ -510,7 +516,9 @@ a {
   padding: 0.5rem;
   border-radius: 0.7rem;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.18s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.18s ease;
 }
 
 .latest-item:hover {
@@ -564,7 +572,9 @@ a {
   border-radius: 0.7rem;
   padding: 0.5rem;
   cursor: pointer;
-  transition: transform 0.18s ease, border-color 0.2s ease;
+  transition:
+    transform 0.18s ease,
+    border-color 0.2s ease;
 }
 
 .arrival-card:hover {
@@ -630,10 +640,10 @@ a {
   font-size: 0.78rem;
   background: rgba(253, 250, 243, 0.65);
 
-  display: inline-flex;        /* key */
-  align-items: center;         /* vertical center */
-  justify-content: center;     /* horizontal center */
-  text-align: center;          /* fallback for text */
+  display: inline-flex; /* key */
+  align-items: center; /* vertical center */
+  justify-content: center; /* horizontal center */
+  text-align: center; /* fallback for text */
 }
 
 .novel-synopsis {
@@ -722,7 +732,9 @@ a {
 
 .admin-grid .sepia-card.mat-mdc-card,
 .admin-job-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .admin-grid .sepia-card.mat-mdc-card:hover,
@@ -957,4 +969,3 @@ a {
     scroll-behavior: auto !important;
   }
 }
-

@@ -68,7 +68,12 @@ export class NavbarSearchStore {
     this.error.set(null);
 
     try {
-      const response = await this.novelsApi.paginateNovels({ q: trimmedQuery, take: 5, page: 1, order: 'DESC' });
+      const response = await this.novelsApi.paginateNovels({
+        q: trimmedQuery,
+        take: 5,
+        page: 1,
+        order: 'DESC',
+      });
 
       if (requestId !== this.latestRequestId) {
         return;
@@ -89,4 +94,3 @@ export class NavbarSearchStore {
     }
   }
 }
-

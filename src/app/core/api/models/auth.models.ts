@@ -23,4 +23,3 @@ export type RawLoginResponse =
       jwt?: string;
       user?: AuthUser | null;
     };
-

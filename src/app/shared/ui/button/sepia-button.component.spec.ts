@@ -30,4 +30,3 @@ describe('SepiaButtonComponent', () => {
     expect(button.disabled).toBe(true);
   });
 });
-

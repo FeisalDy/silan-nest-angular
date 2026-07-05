@@ -50,7 +50,10 @@ type AppTheme = 'sepia' | 'light' | 'dark';
                 <p class="error-text">{{ searchStore.error() }}</p>
               } @else {
                 @for (novel of searchStore.quickResults(); track novel.id) {
-                  <a [routerLink]="['/novel', novel.slug || novel.id]" (click)="onQuickResultNavigate()">
+                  <a
+                    [routerLink]="['/novel', novel.slug || novel.id]"
+                    (click)="onQuickResultNavigate()"
+                  >
                     <strong>{{ novel.title }}</strong>
                     <small>{{ novel.author?.name || 'Unknown author' }}</small>
                   </a>
@@ -66,14 +69,14 @@ type AppTheme = 'sepia' | 'light' | 'dark';
           @if (isEditorOrAdmin()) {
             <button type="button" class="icon-btn" (click)="goToAdmin()">Dashboard</button>
           }
-<!--          TODO: Fix the other theme-->
-<!--          <button type="button" class="icon-btn" (click)="cycleTheme()">Theme: {{ activeTheme() }}</button>-->
+          <!--          TODO: Fix the other theme-->
+          <!--          <button type="button" class="icon-btn" (click)="cycleTheme()">Theme: {{ activeTheme() }}</button>-->
           <button type="button" class="icon-btn" (click)="goToProfile()">
             {{ authState.isAuthenticated() ? 'Profile' : 'Login' }}
           </button>
-<!--          @if (authState.isAuthenticated()) {-->
-<!--            <button type="button" class="icon-btn" (click)="logout()">Logout</button>-->
-<!--          }-->
+          <!--          @if (authState.isAuthenticated()) {-->
+          <!--            <button type="button" class="icon-btn" (click)="logout()">Logout</button>-->
+          <!--          }-->
         </div>
       </div>
 
@@ -102,14 +105,22 @@ type AppTheme = 'sepia' | 'light' | 'dark';
 
     @if (searchStore.mobileSearchOpen()) {
       <section class="mobile-search-overlay" (click)="searchStore.closeMobileSearch()">
-        <div class="mobile-search-panel" role="dialog" aria-modal="true" aria-label="Global search" (click)="$event.stopPropagation()">
+        <div
+          class="mobile-search-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Global search"
+          (click)="$event.stopPropagation()"
+        >
           <div class="mobile-search-head">
             <strong>Global Search</strong>
-            <button type="button" class="icon-btn" (click)="searchStore.closeMobileSearch()">Close</button>
+            <button type="button" class="icon-btn" (click)="searchStore.closeMobileSearch()">
+              Close
+            </button>
           </div>
 
           <label class="global-search-wrap mobile-search-wrap">
-<!--            <span class="search-prefix">Search</span>-->
+            <!--            <span class="search-prefix">Search</span>-->
             <input
               type="search"
               class="global-search-input"
@@ -120,24 +131,24 @@ type AppTheme = 'sepia' | 'light' | 'dark';
             />
           </label>
 
-          @if(searchStore.query() || searchStore.error()){
-          <div class="quick-results-panel mobile-results">
-            @if (searchStore.isLoading()) {
-              <p>Searching...</p>
-            } @else {
-              @for (novel of searchStore.quickResults(); track novel.id) {
-                <a
-                  [routerLink]="['/novel', novel.slug || novel.id]"
-                  (click)="searchStore.closeMobileSearch(); onQuickResultNavigate()"
-                >
-                  <strong>{{ novel.title }}</strong>
-                  <small>{{ novel.author?.name || 'Unknown author' }}</small>
-                </a>
-              } @empty {
-                <p>No quick results found.</p>
+          @if (searchStore.query() || searchStore.error()) {
+            <div class="quick-results-panel mobile-results">
+              @if (searchStore.isLoading()) {
+                <p>Searching...</p>
+              } @else {
+                @for (novel of searchStore.quickResults(); track novel.id) {
+                  <a
+                    [routerLink]="['/novel', novel.slug || novel.id]"
+                    (click)="searchStore.closeMobileSearch(); onQuickResultNavigate()"
+                  >
+                    <strong>{{ novel.title }}</strong>
+                    <small>{{ novel.author?.name || 'Unknown author' }}</small>
+                  </a>
+                } @empty {
+                  <p>No quick results found.</p>
+                }
               }
-            }
-          </div>
+            </div>
           }
         </div>
       </section>
@@ -147,17 +158,21 @@ type AppTheme = 'sepia' | 'light' | 'dark';
       <section class="mobile-menu-sheet" role="dialog" aria-modal="true" aria-label="Mobile menu">
         <div class="mobile-menu-head">
           <strong>Menu</strong>
-          <button type="button" class="icon-btn" (click)="searchStore.closeMobileMenu()">Close</button>
+          <button type="button" class="icon-btn" (click)="searchStore.closeMobileMenu()">
+            Close
+          </button>
         </div>
         <a routerLink="/browse" (click)="searchStore.closeMobileMenu()">Browse</a>
         <a routerLink="/profile" (click)="searchStore.closeMobileMenu()">Profile</a>
         @if (isEditorOrAdmin()) {
           <a routerLink="/admin" (click)="searchStore.closeMobileMenu()">Dashboard</a>
         }
-<!--        TODO: fix other theme-->
-<!--        <button type="button" class="mobile-menu-action" (click)="cycleTheme()">Theme: {{ activeTheme() }}</button>-->
+        <!--        TODO: fix other theme-->
+        <!--        <button type="button" class="mobile-menu-action" (click)="cycleTheme()">Theme: {{ activeTheme() }}</button>-->
         @if (authState.isAuthenticated()) {
-          <button type="button" class="mobile-menu-action" (click)="onMobileLogout()">Logout</button>
+          <button type="button" class="mobile-menu-action" (click)="onMobileLogout()">
+            Logout
+          </button>
         }
       </section>
     }
@@ -254,4 +269,3 @@ export class SepiaNavbarComponent {
     this.activeTheme.set(nextTheme[this.activeTheme()]);
   }
 }
-

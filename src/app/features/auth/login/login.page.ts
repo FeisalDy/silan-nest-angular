@@ -16,41 +16,7 @@ interface LoginForm {
 @Component({
   selector: 'app-login-page',
   imports: [ReactiveFormsModule, SepiaButtonComponent, SepiaCardComponent, SepiaInputComponent],
-  template: `
-    <main class="page-shell">
-      <app-sepia-card title="Login" subtitle="Continue your reading session" variant="subtle">
-        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-stack">
-          <app-sepia-input
-            label="Email"
-            type="email"
-            autocomplete="email"
-            formControlName="email"
-            placeholder="reader@silan.app"
-          />
-
-          <app-sepia-input
-            label="Password"
-            type="password"
-            autocomplete="current-password"
-            formControlName="password"
-            placeholder="Your password"
-          />
-
-          @if (errorMessage()) {
-            <p class="error-text">{{ errorMessage() }}</p>
-          }
-
-          <app-sepia-button
-            type="submit"
-            label="Sign in"
-            loadingLabel="Signing in..."
-            [loading]="isSubmitting()"
-            [disabled]="form.invalid || isSubmitting()"
-          />
-        </form>
-      </app-sepia-card>
-    </main>
-  `,
+  templateUrl: './login.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginPage {
@@ -91,4 +57,3 @@ export class LoginPage {
     }
   }
 }
-

@@ -8,17 +8,7 @@ import { SepiaCardComponent } from '../../shared/ui/card/sepia-card.component';
 @Component({
   selector: 'app-profile-page',
   imports: [SepiaButtonComponent, SepiaCardComponent],
-  template: `
-    <main class="page-shell">
-      <app-sepia-card title="Profile" subtitle="Session details">
-        <p><strong>Email:</strong> {{ authState.currentUser()?.email ?? 'Not available' }}</p>
-        <p><strong>Role:</strong> {{ authState.currentUser()?.role ?? 'Unknown' }}</p>
-        <div class="mt-4">
-          <app-sepia-button label="Logout" variant="warn" (pressed)="logout()" />
-        </div>
-      </app-sepia-card>
-    </main>
-  `,
+  templateUrl: './profile.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfilePage {
@@ -30,4 +20,3 @@ export class ProfilePage {
     void this.router.navigateByUrl('/login');
   }
 }
-

@@ -1,6 +1,10 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 
-import { ChapterAddress, ChapterDto, ChapterNavigationPointDto } from '../../../core/api/models/chapter.models';
+import {
+  ChapterAddress,
+  ChapterDto,
+  ChapterNavigationPointDto,
+} from '../../../core/api/models/chapter.models';
 import { NovelsApiService, toChapterAddress } from '../../../core/api/services/novels-api.service';
 
 export type ReaderTheme = 'light' | 'dark' | 'sepia';
@@ -76,11 +80,15 @@ export class ReaderFeatureStore {
   }
 
   changeFontSize(delta: number): void {
-    this.fontSize.update((value) => clamp(value + delta, READER_FONT_SIZE_MIN, READER_FONT_SIZE_MAX));
+    this.fontSize.update((value) =>
+      clamp(value + delta, READER_FONT_SIZE_MIN, READER_FONT_SIZE_MAX),
+    );
   }
 
   changeLineHeight(delta: number): void {
-    this.lineHeight.update((value) => clamp(value + delta, READER_LINE_HEIGHT_MIN, READER_LINE_HEIGHT_MAX));
+    this.lineHeight.update((value) =>
+      clamp(value + delta, READER_LINE_HEIGHT_MIN, READER_LINE_HEIGHT_MAX),
+    );
   }
 
   resetReadingPreferences(): void {
@@ -159,4 +167,3 @@ function createCacheKey(novelId: string, address: ChapterAddress): string {
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(value, max));
 }
-

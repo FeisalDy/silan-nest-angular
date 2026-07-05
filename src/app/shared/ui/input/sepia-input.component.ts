@@ -72,4 +72,3 @@ export class SepiaInputComponent implements ControlValueAccessor {
     this.onTouched();
   }
 }
-

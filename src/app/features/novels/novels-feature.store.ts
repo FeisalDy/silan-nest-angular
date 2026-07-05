@@ -197,4 +197,3 @@ export class NovelsFeatureStore {
     this.tocQuery.update((query) => ({ ...query, page: Math.max(1, (query.page ?? 1) - 1) }));
   }
 }
-

@@ -5,7 +5,7 @@ import { MatCardModule } from '@angular/material/card';
   selector: 'app-sepia-card',
   imports: [MatCardModule],
   host: {
-    class: 'block'
+    class: 'block',
   },
   template: `
     <mat-card class="sepia-card" [class.sepia-card-subtle]="variant() === 'subtle'">
@@ -30,4 +30,3 @@ export class SepiaCardComponent {
   readonly subtitle = input<string | null>(null);
   readonly variant = input<'default' | 'subtle'>('default');
 }
-
