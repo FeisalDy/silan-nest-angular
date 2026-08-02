@@ -1,462 +1,462 @@
 openapi: 3.0.0
 paths:
-  /auth/register:
-    post:
-      operationId: AuthController_register
-      parameters: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateUserDto'
-      responses:
-        '201':
-          description: ''
-      tags:
-        - Auth
-  /auth/login:
-    post:
-      operationId: AuthController_login
-      parameters: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/LoginDto'
-      responses:
-        '201':
-          description: ''
-      tags:
-        - Auth
-  /users:
-    get:
-      operationId: UsersController_findAll
-      parameters: []
-      responses:
-        '200':
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: string
-      tags:
-        - Users
-  /novels:
-    get:
-      operationId: NovelsController_findAll
-      parameters:
-        - name: order
-          required: false
-          in: query
-          schema:
-            default: ASC
-            type: string
-            enum:
-              - ASC
-              - DESC
-        - name: q
-          required: false
-          in: query
-          schema:
-            type: string
-        - name: page
-          required: false
-          in: query
-          schema:
-            minimum: 1
-            default: 1
-            type: number
-        - name: take
-          required: false
-          in: query
-          schema:
-            minimum: 1
-            maximum: 50
-            default: 10
-            type: number
-      responses:
-        '200':
-          description: ''
-      tags:
-        - novels
-  /novels/import/preview:
-    post:
-      operationId: NovelsController_previewNovel
-      parameters: []
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              required:
-                - file
-                - source
-              properties:
-                file:
-                  type: string
-                  format: binary
-                  description: Novel .txt file to preview
-                source:
-                  type: string
-                  description: Source identifier (e.g. source-a, source-b)
-      responses:
-        '200':
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-      tags:
-        - novels
-  /novels/import:
-    post:
-      operationId: NovelsController_importNovel
-      parameters: []
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              required:
-                - file
-                - source
-              properties:
-                file:
-                  type: string
-                  format: binary
-                  description: Novel .txt file to import
-                source:
-                  type: string
-                  description: Source identifier (e.g. source-a, source-b)
-      responses:
-        '201':
-          description: ''
-      tags:
-        - novels
-  /novels/import/{jobId}/status:
-    get:
-      operationId: NovelsController_getImportJobStatus
-      parameters:
-        - name: jobId
-          required: true
-          in: path
-          schema:
-            type: string
-      responses:
-        '200':
-          description: ''
-      tags:
-        - novels
-  /novels/{identifier}:
-    get:
-      operationId: NovelsController_findOne
-      parameters:
-        - name: identifier
-          required: true
-          in: path
-          schema:
-            type: string
-      responses:
-        '200':
-          description: ''
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/NovelDto'
-      tags:
-        - novels
-  /novels/{novelId}/translate:
-    post:
-      operationId: NovelsController_translateNovel
-      parameters:
-        - name: novelId
-          required: true
-          in: path
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - targetLang
-              properties:
-                targetLang:
-                  type: string
-                  description: Target language code (e.g. en, id, ja)
-      responses:
-        '201':
-          description: ''
-      tags:
-        - novels
-  /novels/{novelId}/translate/status:
-    get:
-      operationId: NovelsController_getTranslateStatus
-      parameters:
-        - name: novelId
-          required: true
-          in: path
-          schema:
-            type: string
-      responses:
-        '200':
-          description: ''
-      tags:
-        - novels
-  /novels/{novelId}/chapters:
-    get:
-      operationId: NovelsController_findChaptersByNovelId
-      parameters:
-        - name: novelId
-          required: true
-          in: path
-          schema:
-            type: string
-        - name: order
-          required: false
-          in: query
-          schema:
-            default: ASC
-            type: string
-            enum:
-              - ASC
-              - DESC
-        - name: q
-          required: false
-          in: query
-          schema:
-            type: string
-        - name: page
-          required: false
-          in: query
-          schema:
-            minimum: 1
-            default: 1
-            type: number
-        - name: take
-          required: false
-          in: query
-          schema:
-            minimum: 1
-            maximum: 50
-            default: 10
-            type: number
-      responses:
-        '200':
-          description: ''
-      tags:
-        - novels
-  /novels/{novelId}/chapters/{volumeNumber}/{chapterNumber}:
-    get:
-      operationId: NovelsController_getMainChapter
-      parameters:
-        - name: novelId
-          required: true
-          in: path
-          schema:
-            type: string
-        - name: volumeNumber
-          required: true
-          in: path
-          schema:
-            type: number
-        - name: chapterNumber
-          required: true
-          in: path
-          schema:
-            type: number
-      responses:
-        '200':
-          description: ''
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ChapterDto'
-      tags:
-        - novels
-  /novels/{novelId}/chapters/{volumeNumber}/{chapterNumber}/{chapterSubNumber}:
-    get:
-      operationId: NovelsController_getSubChapter
-      parameters:
-        - name: novelId
-          required: true
-          in: path
-          schema:
-            type: string
-        - name: volumeNumber
-          required: true
-          in: path
-          schema:
-            type: number
-        - name: chapterNumber
-          required: true
-          in: path
-          schema:
-            type: number
-        - name: chapterSubNumber
-          required: true
-          in: path
-          schema:
-            type: number
-      responses:
-        '200':
-          description: ''
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ChapterDto'
-      tags:
-        - novels
+    /auth/register:
+        post:
+            operationId: AuthController_register
+            parameters: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateUserDto'
+            responses:
+                '201':
+                    description: ''
+            tags:
+                - Auth
+    /auth/login:
+        post:
+            operationId: AuthController_login
+            parameters: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/LoginDto'
+            responses:
+                '201':
+                    description: ''
+            tags:
+                - Auth
+    /users:
+        get:
+            operationId: UsersController_findAll
+            parameters: []
+            responses:
+                '200':
+                    description: ''
+                    content:
+                        application/json:
+                            schema:
+                                type: string
+            tags:
+                - Users
+    /novels:
+        get:
+            operationId: NovelsController_findAll
+            parameters:
+                - name: order
+                  required: false
+                  in: query
+                  schema:
+                      default: ASC
+                      type: string
+                      enum:
+                          - ASC
+                          - DESC
+                - name: q
+                  required: false
+                  in: query
+                  schema:
+                      type: string
+                - name: page
+                  required: false
+                  in: query
+                  schema:
+                      minimum: 1
+                      default: 1
+                      type: number
+                - name: take
+                  required: false
+                  in: query
+                  schema:
+                      minimum: 1
+                      maximum: 50
+                      default: 10
+                      type: number
+            responses:
+                '200':
+                    description: ''
+            tags:
+                - novels
+    /novels/import/preview:
+        post:
+            operationId: NovelsController_previewNovel
+            parameters: []
+            requestBody:
+                required: true
+                content:
+                    multipart/form-data:
+                        schema:
+                            type: object
+                            required:
+                                - file
+                                - source
+                            properties:
+                                file:
+                                    type: string
+                                    format: binary
+                                    description: Novel .txt file to preview
+                                source:
+                                    type: string
+                                    description: Source identifier (e.g. source-a, source-b)
+            responses:
+                '200':
+                    description: ''
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+            tags:
+                - novels
+    /novels/import:
+        post:
+            operationId: NovelsController_importNovel
+            parameters: []
+            requestBody:
+                required: true
+                content:
+                    multipart/form-data:
+                        schema:
+                            type: object
+                            required:
+                                - file
+                                - source
+                            properties:
+                                file:
+                                    type: string
+                                    format: binary
+                                    description: Novel .txt file to import
+                                source:
+                                    type: string
+                                    description: Source identifier (e.g. source-a, source-b)
+            responses:
+                '201':
+                    description: ''
+            tags:
+                - novels
+    /novels/import/{jobId}/status:
+        get:
+            operationId: NovelsController_getImportJobStatus
+            parameters:
+                - name: jobId
+                  required: true
+                  in: path
+                  schema:
+                      type: string
+            responses:
+                '200':
+                    description: ''
+            tags:
+                - novels
+    /novels/{identifier}:
+        get:
+            operationId: NovelsController_findOne
+            parameters:
+                - name: identifier
+                  required: true
+                  in: path
+                  schema:
+                      type: string
+            responses:
+                '200':
+                    description: ''
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/NovelDto'
+            tags:
+                - novels
+    /novels/{novelId}/translate:
+        post:
+            operationId: NovelsController_translateNovel
+            parameters:
+                - name: novelId
+                  required: true
+                  in: path
+                  schema:
+                      type: string
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required:
+                                - targetLang
+                            properties:
+                                targetLang:
+                                    type: string
+                                    description: Target language code (e.g. en, id, ja)
+            responses:
+                '201':
+                    description: ''
+            tags:
+                - novels
+    /novels/{novelId}/translate/status:
+        get:
+            operationId: NovelsController_getTranslateStatus
+            parameters:
+                - name: novelId
+                  required: true
+                  in: path
+                  schema:
+                      type: string
+            responses:
+                '200':
+                    description: ''
+            tags:
+                - novels
+    /novels/{novelId}/chapters:
+        get:
+            operationId: NovelsController_findChaptersByNovelId
+            parameters:
+                - name: novelId
+                  required: true
+                  in: path
+                  schema:
+                      type: string
+                - name: order
+                  required: false
+                  in: query
+                  schema:
+                      default: ASC
+                      type: string
+                      enum:
+                          - ASC
+                          - DESC
+                - name: q
+                  required: false
+                  in: query
+                  schema:
+                      type: string
+                - name: page
+                  required: false
+                  in: query
+                  schema:
+                      minimum: 1
+                      default: 1
+                      type: number
+                - name: take
+                  required: false
+                  in: query
+                  schema:
+                      minimum: 1
+                      maximum: 50
+                      default: 10
+                      type: number
+            responses:
+                '200':
+                    description: ''
+            tags:
+                - novels
+    /novels/{novelId}/chapters/{volumeNumber}/{chapterNumber}:
+        get:
+            operationId: NovelsController_getMainChapter
+            parameters:
+                - name: novelId
+                  required: true
+                  in: path
+                  schema:
+                      type: string
+                - name: volumeNumber
+                  required: true
+                  in: path
+                  schema:
+                      type: number
+                - name: chapterNumber
+                  required: true
+                  in: path
+                  schema:
+                      type: number
+            responses:
+                '200':
+                    description: ''
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ChapterDto'
+            tags:
+                - novels
+    /novels/{novelId}/chapters/{volumeNumber}/{chapterNumber}/{chapterSubNumber}:
+        get:
+            operationId: NovelsController_getSubChapter
+            parameters:
+                - name: novelId
+                  required: true
+                  in: path
+                  schema:
+                      type: string
+                - name: volumeNumber
+                  required: true
+                  in: path
+                  schema:
+                      type: number
+                - name: chapterNumber
+                  required: true
+                  in: path
+                  schema:
+                      type: number
+                - name: chapterSubNumber
+                  required: true
+                  in: path
+                  schema:
+                      type: number
+            responses:
+                '200':
+                    description: ''
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ChapterDto'
+            tags:
+                - novels
 info:
-  title: API Documentation
-  description: API documentation for the application
-  version: '1.0'
-  contact: {}
+    title: API Documentation
+    description: API documentation for the application
+    version: '1.0'
+    contact: {}
 tags: []
 servers: []
 components:
-  schemas:
-    CreateUserDto:
-      type: object
-      properties:
-        email:
-          type: string
-          format: email
-        password:
-          type: string
-      required:
-        - email
-        - password
-    LoginDto:
-      type: object
-      properties:
-        email:
-          type: string
-          format: email
-        password:
-          type: string
-      required:
-        - email
-        - password
-    AuthorDto:
-      type: object
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        photoUrl:
-          type: string
-          nullable: true
-        biography:
-          type: string
-          nullable: true
-      required:
-        - id
-        - name
-        - photoUrl
-        - biography
-    NovelDto:
-      type: object
-      properties:
-        id:
-          type: string
-        title:
-          type: string
-        slug:
-          type: string
-        synopsis:
-          type: string
-        coverUrl:
-          type: string
-          nullable: true
-        status:
-          type: string
-          example: completed
-        languageCode:
-          type: string
-        author:
-          nullable: true
-          allOf:
-            - $ref: '#/components/schemas/AuthorDto'
-        aliases:
-          type: array
-          items:
-            type: string
-        createdAt:
-          format: date-time
-          type: string
-      required:
-        - id
-        - title
-        - slug
-        - synopsis
-        - coverUrl
-        - status
-        - languageCode
-        - createdAt
-    ChapterDto:
-      type: object
-      properties:
-        id:
-          type: string
-        novelId:
-          type: string
-        chapterNumber:
-          type: number
-        chapterSubNumber:
-          type: number
-        volumeNumber:
-          type: number
-        languageCode:
-          type: string
-        title:
-          type: string
-          nullable: true
-        content:
-          type: string
-        navigation:
-          type: object
-          properties:
-            prev:
-              type: object
-              properties:
-                volumeNumber:
-                  type: number
+    schemas:
+        CreateUserDto:
+            type: object
+            properties:
+                email:
+                    type: string
+                    format: email
+                password:
+                    type: string
+            required:
+                - email
+                - password
+        LoginDto:
+            type: object
+            properties:
+                email:
+                    type: string
+                    format: email
+                password:
+                    type: string
+            required:
+                - email
+                - password
+        AuthorDto:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                photoUrl:
+                    type: string
+                    nullable: true
+                biography:
+                    type: string
+                    nullable: true
+            required:
+                - id
+                - name
+                - photoUrl
+                - biography
+        NovelDto:
+            type: object
+            properties:
+                id:
+                    type: string
+                title:
+                    type: string
+                slug:
+                    type: string
+                synopsis:
+                    type: string
+                coverUrl:
+                    type: string
+                    nullable: true
+                status:
+                    type: string
+                    example: completed
+                languageCode:
+                    type: string
+                author:
+                    nullable: true
+                    allOf:
+                        - $ref: '#/components/schemas/AuthorDto'
+                aliases:
+                    type: array
+                    items:
+                        type: string
+                createdAt:
+                    format: date-time
+                    type: string
+            required:
+                - id
+                - title
+                - slug
+                - synopsis
+                - coverUrl
+                - status
+                - languageCode
+                - createdAt
+        ChapterDto:
+            type: object
+            properties:
+                id:
+                    type: string
+                novelId:
+                    type: string
                 chapterNumber:
-                  type: number
+                    type: number
                 chapterSubNumber:
-                  type: number
-              selfRequired: true
-            next:
-              type: object
-              properties:
+                    type: number
                 volumeNumber:
-                  type: number
-                chapterNumber:
-                  type: number
-                chapterSubNumber:
-                  type: number
-              selfRequired: true
-          required:
-            - prev
-            - next
-        createdAt:
-          format: date-time
-          type: string
-      required:
-        - id
-        - novelId
-        - chapterNumber
-        - chapterSubNumber
-        - volumeNumber
-        - languageCode
-        - title
-        - content
-        - createdAt
+                    type: number
+                languageCode:
+                    type: string
+                title:
+                    type: string
+                    nullable: true
+                content:
+                    type: string
+                navigation:
+                    type: object
+                    properties:
+                        prev:
+                            type: object
+                            properties:
+                                volumeNumber:
+                                    type: number
+                                chapterNumber:
+                                    type: number
+                                chapterSubNumber:
+                                    type: number
+                            selfRequired: true
+                        next:
+                            type: object
+                            properties:
+                                volumeNumber:
+                                    type: number
+                                chapterNumber:
+                                    type: number
+                                chapterSubNumber:
+                                    type: number
+                            selfRequired: true
+                    required:
+                        - prev
+                        - next
+                createdAt:
+                    format: date-time
+                    type: string
+            required:
+                - id
+                - novelId
+                - chapterNumber
+                - chapterSubNumber
+                - volumeNumber
+                - languageCode
+                - title
+                - content
+                - createdAt

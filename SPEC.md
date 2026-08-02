@@ -34,7 +34,7 @@ The backend returns a user object with a `role` field.
 
 - **Public Routes:** `/`, `/browse`, `/novel/:id`, `/chapter/:id`.
 - **Protected Routes:** * `/profile` (Requires AUTH)
-  - `/admin/**` (Requires AUTH + Role: admin or editor)
+    - `/admin/**` (Requires AUTH + Role: admin or editor)
 
 ## 4. UI Behavior (Signals)
 

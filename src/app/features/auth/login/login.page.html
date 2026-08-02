@@ -1,33 +1,62 @@
 <main class="page-shell">
-  <app-sepia-card title="Login" subtitle="Continue your reading session" variant="subtle">
     <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-stack">
-      <app-sepia-input
-        label="Email"
-        type="email"
-        autocomplete="email"
-        formControlName="email"
-        placeholder="reader@silan.app"
-      />
+        <mat-card>
+            <mat-card-content>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="flex flex-col space-y-4 p-4">
+                        <img
+                            src="/logoipsum-436.png"
+                            alt="Logo"
+                            height="48"
+                            width="48"
+                            class="inline"
+                        />
+                        <h1 class="text-3xl">Sign in</h1>
+                        <p>to continue to Application</p>
+                    </div>
 
-      <app-sepia-input
-        label="Password"
-        type="password"
-        autocomplete="current-password"
-        formControlName="password"
-        placeholder="Your password"
-      />
+                    <div class="flex flex-col space-y-2 p-4 md:mt-12">
+                        <div class="min-h-16 flex items-center">
+                            @if (errorMessage()) {
+                                <app-alert [message]="errorMessage()!"></app-alert>
+                            }
+                        </div>
+                        <mat-form-field class="w-full sepia-field">
+                            <mat-label>Email</mat-label>
+                            <input
+                                matInput
+                                type="email"
+                                formControlName="email"
+                                placeholder="reader@silan.app"
+                                autocomplete="email"
+                            />
+                            <mat-error [appFormErrors]="form.controls.email"></mat-error>
+                        </mat-form-field>
+                        <mat-form-field class="w-full">
+                            <mat-label>Password</mat-label>
+                            <input
+                                matInput
+                                type="password"
+                                formControlName="password"
+                                placeholder="Your Password"
+                                autocomplete="current-password"
+                            />
+                            <mat-error [appFormErrors]="form.controls.password"></mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+            </mat-card-content>
 
-      @if (errorMessage()) {
-        <p class="error-text">{{ errorMessage() }}</p>
-      }
-
-      <app-sepia-button
-        type="submit"
-        label="Sign in"
-        loadingLabel="Signing in..."
-        [loading]="isSubmitting()"
-        [disabled]="form.invalid || isSubmitting()"
-      />
+            <mat-card-actions align="end">
+                <button
+                    matButton="filled"
+                    appLoadingButton
+                    type="submit"
+                    [loading]="isSubmitting()"
+                >
+                    Sign In
+                </button>
+            </mat-card-actions>
+        </mat-card>
     </form>
-  </app-sepia-card>
 </main>

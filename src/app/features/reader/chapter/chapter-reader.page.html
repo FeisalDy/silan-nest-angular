@@ -7,16 +7,32 @@
           <div class="reader-setting-row">
             <span>Font Size: {{ store.fontSizeLabel() }}</span>
             <div class="reader-toolbar">
-              <app-sepia-button label="A-" variant="ghost" (pressed)="adjustFontSize(-1)" />
-              <app-sepia-button label="A+" variant="ghost" (pressed)="adjustFontSize(1)" />
+              <app-sepia-button
+                label="A-"
+                variant="ghost"
+                (pressed)="adjustFontSize(-1)"
+              />
+              <app-sepia-button
+                label="A+"
+                variant="ghost"
+                (pressed)="adjustFontSize(1)"
+              />
             </div>
           </div>
 
           <div class="reader-setting-row">
             <span>Line Height: {{ store.lineHeightLabel() }}</span>
             <div class="reader-toolbar">
-              <app-sepia-button label="Line -" variant="ghost" (pressed)="adjustLineHeight(-0.1)" />
-              <app-sepia-button label="Line +" variant="ghost" (pressed)="adjustLineHeight(0.1)" />
+              <app-sepia-button
+                label="Line -"
+                variant="ghost"
+                (pressed)="adjustLineHeight(-0.1)"
+              />
+              <app-sepia-button
+                label="Line +"
+                variant="ghost"
+                (pressed)="adjustLineHeight(0.1)"
+              />
             </div>
           </div>
         </div>
@@ -39,7 +55,11 @@
               variant="ghost"
               (pressed)="setTheme('sepia')"
             />
-            <app-sepia-button label="Reset" variant="secondary" (pressed)="resetReaderSettings()" />
+            <app-sepia-button
+              label="Reset"
+              variant="secondary"
+              (pressed)="resetReaderSettings()"
+            />
           </div>
         </div>
       </section>
@@ -88,11 +108,11 @@
       (pressed)="goPrev()"
     />
     <app-sepia-button label="ToC" variant="ghost" (pressed)="goToToc()" />
-    <app-sepia-button
-      [label]="store.settingsOpen() ? 'Hide Settings' : 'Settings'"
-      variant="ghost"
-      (pressed)="toggleReaderSettings()"
-    />
+    <!--    <app-sepia-button-->
+    <!--      [label]="store.settingsOpen() ? 'Hide Settings' : 'Settings'"-->
+    <!--      variant="ghost"-->
+    <!--      (pressed)="toggleReaderSettings()"-->
+    <!--    />-->
     <app-sepia-button label="Next" [disabled]="!store.hasNext()" (pressed)="goNext()" />
   </nav>
 </main>

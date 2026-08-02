@@ -4,402 +4,407 @@ import { firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL, joinApiUrl } from '../api.config';
 import {
-  ChapterAddress,
-  ChapterDto,
-  ChapterListResponse,
-  ChapterNavigationPointDto,
+    ChapterAddress,
+    ChapterDto,
+    ChapterListResponse,
+    ChapterNavigationPointDto,
 } from '../models/chapter.models';
 import {
-  ImportNovelResponse,
-  ImportJobState,
-  ImportJobStatusDto,
-  ImportParserSource,
-  NovelDto,
-  NovelListQuery,
-  NovelListResponse,
+    ImportNovelResponse,
+    ImportJobState,
+    ImportJobStatusDto,
+    ImportParserSource,
+    NovelDto,
+    NovelListQuery,
+    NovelListResponse,
 } from '../models/novel.models';
 
 @Injectable({ providedIn: 'root' })
 export class NovelsApiService {
-  private readonly http = inject(HttpClient);
-  private readonly apiBaseUrl = inject(API_BASE_URL);
+    private readonly http = inject(HttpClient);
+    private readonly apiBaseUrl = inject(API_BASE_URL);
 
-  async findOne(identifier: string): Promise<NovelDto> {
-    const novel = await firstValueFrom(
-      this.http.get<NovelDto>(joinApiUrl(this.apiBaseUrl, `/novels/${identifier}`)),
-    );
+    async findOne(identifier: string): Promise<NovelDto> {
+        const novel = await firstValueFrom(
+            this.http.get<NovelDto>(joinApiUrl(this.apiBaseUrl, `/novels/${identifier}`)),
+        );
 
-    return normalizeNovelDto(novel, this.apiBaseUrl);
-  }
-
-  async findAll(query: NovelListQuery = {}): Promise<NovelListResponse> {
-    const params = buildNovelQueryParams(query);
-    const response = await firstValueFrom(
-      this.http.get<unknown>(joinApiUrl(this.apiBaseUrl, '/novels'), { params }),
-    );
-
-    return normalizeNovelListResponse(response, query, this.apiBaseUrl);
-  }
-
-  paginateNovels(query: NovelListQuery = {}): Promise<NovelListResponse> {
-    return this.findAll(query);
-  }
-
-  async findChaptersByNovelId(
-    novelId: string,
-    query: NovelListQuery = {},
-  ): Promise<ChapterListResponse> {
-    const params = buildNovelQueryParams(query);
-    const response = await firstValueFrom(
-      this.http.get<unknown>(joinApiUrl(this.apiBaseUrl, `/novels/${novelId}/chapters`), {
-        params,
-      }),
-    );
-
-    return normalizeChapterListResponse(response);
-  }
-
-  async getMainChapter(
-    novelId: string,
-    volumeNumber: number,
-    chapterNumber: number,
-  ): Promise<ChapterDto> {
-    return firstValueFrom(
-      this.http.get<ChapterDto>(
-        joinApiUrl(this.apiBaseUrl, `/novels/${novelId}/chapters/${volumeNumber}/${chapterNumber}`),
-      ),
-    );
-  }
-
-  async getSubChapter(
-    novelId: string,
-    volumeNumber: number,
-    chapterNumber: number,
-    chapterSubNumber: number,
-  ): Promise<ChapterDto> {
-    return firstValueFrom(
-      this.http.get<ChapterDto>(
-        joinApiUrl(
-          this.apiBaseUrl,
-          `/novels/${novelId}/chapters/${volumeNumber}/${chapterNumber}/${chapterSubNumber}`,
-        ),
-      ),
-    );
-  }
-
-  getChapterByAddress(novelId: string, chapterAddress: ChapterAddress): Promise<ChapterDto> {
-    if (chapterAddress.chapterSubNumber === undefined) {
-      return this.getMainChapter(
-        novelId,
-        chapterAddress.volumeNumber,
-        chapterAddress.chapterNumber,
-      );
+        return normalizeNovelDto(novel, this.apiBaseUrl);
     }
 
-    return this.getSubChapter(
-      novelId,
-      chapterAddress.volumeNumber,
-      chapterAddress.chapterNumber,
-      chapterAddress.chapterSubNumber,
-    );
-  }
+    async findAll(query: NovelListQuery = {}): Promise<NovelListResponse> {
+        const params = buildNovelQueryParams(query);
+        const response = await firstValueFrom(
+            this.http.get<unknown>(joinApiUrl(this.apiBaseUrl, '/novels'), { params }),
+        );
 
-  async getImportJobStatus(jobId: string): Promise<ImportJobStatusDto> {
-    const payload = await firstValueFrom(
-      this.http.get<unknown>(joinApiUrl(this.apiBaseUrl, `/novels/import/${jobId}/status`)),
-    );
+        return normalizeNovelListResponse(response, query, this.apiBaseUrl);
+    }
 
-    return normalizeImportJobStatus(payload, jobId);
-  }
+    paginateNovels(query: NovelListQuery = {}): Promise<NovelListResponse> {
+        return this.findAll(query);
+    }
 
-  async importNovel(file: File, source: ImportParserSource): Promise<ImportNovelResponse> {
-    const formData = new FormData();
-    formData.set('file', file);
-    formData.set('source', source);
+    async findChaptersByNovelId(
+        novelId: string,
+        query: NovelListQuery = {},
+    ): Promise<ChapterListResponse> {
+        const params = buildNovelQueryParams(query);
+        const response = await firstValueFrom(
+            this.http.get<unknown>(joinApiUrl(this.apiBaseUrl, `/novels/${novelId}/chapters`), {
+                params,
+            }),
+        );
 
-    const payload = await firstValueFrom(
-      this.http.post<unknown>(joinApiUrl(this.apiBaseUrl, '/novels/import'), formData),
-    );
+        return normalizeChapterListResponse(response);
+    }
 
-    return normalizeImportNovelResponse(payload);
-  }
+    async getMainChapter(
+        novelId: string,
+        volumeNumber: number,
+        chapterNumber: number,
+    ): Promise<ChapterDto> {
+        return firstValueFrom(
+            this.http.get<ChapterDto>(
+                joinApiUrl(
+                    this.apiBaseUrl,
+                    `/novels/${novelId}/chapters/${volumeNumber}/${chapterNumber}`,
+                ),
+            ),
+        );
+    }
+
+    async getSubChapter(
+        novelId: string,
+        volumeNumber: number,
+        chapterNumber: number,
+        chapterSubNumber: number,
+    ): Promise<ChapterDto> {
+        return firstValueFrom(
+            this.http.get<ChapterDto>(
+                joinApiUrl(
+                    this.apiBaseUrl,
+                    `/novels/${novelId}/chapters/${volumeNumber}/${chapterNumber}/${chapterSubNumber}`,
+                ),
+            ),
+        );
+    }
+
+    getChapterByAddress(novelId: string, chapterAddress: ChapterAddress): Promise<ChapterDto> {
+        if (chapterAddress.chapterSubNumber === undefined) {
+            return this.getMainChapter(
+                novelId,
+                chapterAddress.volumeNumber,
+                chapterAddress.chapterNumber,
+            );
+        }
+
+        return this.getSubChapter(
+            novelId,
+            chapterAddress.volumeNumber,
+            chapterAddress.chapterNumber,
+            chapterAddress.chapterSubNumber,
+        );
+    }
+
+    async getImportJobStatus(jobId: string): Promise<ImportJobStatusDto> {
+        const payload = await firstValueFrom(
+            this.http.get<unknown>(joinApiUrl(this.apiBaseUrl, `/novels/import/${jobId}/status`)),
+        );
+
+        return normalizeImportJobStatus(payload, jobId);
+    }
+
+    async importNovel(file: File, source: ImportParserSource): Promise<ImportNovelResponse> {
+        const formData = new FormData();
+        formData.set('file', file);
+        formData.set('source', source);
+
+        const payload = await firstValueFrom(
+            this.http.post<unknown>(joinApiUrl(this.apiBaseUrl, '/novels/import'), formData),
+        );
+
+        return normalizeImportNovelResponse(payload);
+    }
 }
 
 function buildNovelQueryParams(query: NovelListQuery): HttpParams {
-  let params = new HttpParams();
+    let params = new HttpParams();
 
-  if (query.order) {
-    params = params.set('order', query.order);
-  }
+    if (query.order) {
+        params = params.set('order', query.order);
+    }
 
-  if (query.q) {
-    params = params.set('q', query.q);
-  }
+    if (query.q) {
+        params = params.set('q', query.q);
+    }
 
-  if (query.page) {
-    params = params.set('page', String(query.page));
-  }
+    if (query.page) {
+        params = params.set('page', String(query.page));
+    }
 
-  if (query.take) {
-    params = params.set('take', String(query.take));
-  }
+    if (query.take) {
+        params = params.set('take', String(query.take));
+    }
 
-  return params;
+    return params;
 }
 
 function normalizeNovelListResponse(
-  payload: unknown,
-  query: NovelListQuery,
-  apiBaseUrl: string,
+    payload: unknown,
+    query: NovelListQuery,
+    apiBaseUrl: string,
 ): NovelListResponse {
-  if (Array.isArray(payload)) {
-    const data = payload.filter(isNovelDto).map((novel) => normalizeNovelDto(novel, apiBaseUrl));
-    const page = query.page ?? 1;
-    const take = query.take ?? (data.length || 10);
+    if (Array.isArray(payload)) {
+        const data = payload
+            .filter(isNovelDto)
+            .map((novel) => normalizeNovelDto(novel, apiBaseUrl));
+        const page = query.page ?? 1;
+        const take = query.take ?? (data.length || 10);
+
+        return {
+            data,
+            meta: {
+                page,
+                take,
+                itemCount: data.length,
+                pageCount: Math.max(1, Math.ceil(data.length / take)),
+                hasPreviousPage: page > 1,
+                hasNextPage: false,
+            },
+        };
+    }
+
+    if (isObject(payload) && Array.isArray(payload['data'])) {
+        const data = payload['data']
+            .filter(isNovelDto)
+            .map((novel) => normalizeNovelDto(novel, apiBaseUrl));
+        const meta = normalizePaginationMeta(payload['meta'], query, data.length);
+
+        return { data, meta };
+    }
 
     return {
-      data,
-      meta: {
-        page,
-        take,
-        itemCount: data.length,
-        pageCount: Math.max(1, Math.ceil(data.length / take)),
-        hasPreviousPage: page > 1,
-        hasNextPage: false,
-      },
+        data: [],
+        meta: normalizePaginationMeta(undefined, query, 0),
     };
-  }
-
-  if (isObject(payload) && Array.isArray(payload['data'])) {
-    const data = payload['data']
-      .filter(isNovelDto)
-      .map((novel) => normalizeNovelDto(novel, apiBaseUrl));
-    const meta = normalizePaginationMeta(payload['meta'], query, data.length);
-
-    return { data, meta };
-  }
-
-  return {
-    data: [],
-    meta: normalizePaginationMeta(undefined, query, 0),
-  };
 }
 
 function normalizeNovelDto(novel: NovelDto, apiBaseUrl: string): NovelDto {
-  return {
-    ...novel,
-    coverUrl: toUploadFileUrl(novel.coverUrl, apiBaseUrl),
-  };
+    return {
+        ...novel,
+        coverUrl: toUploadFileUrl(novel.coverUrl, apiBaseUrl),
+    };
 }
 
 function toUploadFileUrl(rawCoverUrl: string | null, apiBaseUrl: string): string | null {
-  if (!rawCoverUrl) {
-    return null;
-  }
+    if (!rawCoverUrl) {
+        return null;
+    }
 
-  if (isAbsoluteUrl(rawCoverUrl)) {
-    return rawCoverUrl;
-  }
+    if (isAbsoluteUrl(rawCoverUrl)) {
+        return rawCoverUrl;
+    }
 
-  if (rawCoverUrl.startsWith('/uploads/') || rawCoverUrl.startsWith('uploads/')) {
-    const pathFromUploadsRoot = rawCoverUrl.replace(/^\/?uploads\//, '');
-    return buildUploadAssetUrl(apiBaseUrl, pathFromUploadsRoot);
-  }
+    if (rawCoverUrl.startsWith('/uploads/') || rawCoverUrl.startsWith('uploads/')) {
+        const pathFromUploadsRoot = rawCoverUrl.replace(/^\/?uploads\//, '');
+        return buildUploadAssetUrl(apiBaseUrl, pathFromUploadsRoot);
+    }
 
-  return buildUploadAssetUrl(apiBaseUrl, rawCoverUrl);
+    return buildUploadAssetUrl(apiBaseUrl, rawCoverUrl);
 }
 
 function buildUploadAssetUrl(apiBaseUrl: string, uploadPath: string): string {
-  const originBaseUrl = `${new URL(apiBaseUrl).origin}/`;
-  const normalizedPath = uploadPath.split('/').filter(Boolean).map(encodePathSegment).join('/');
+    const originBaseUrl = `${new URL(apiBaseUrl).origin}/`;
+    const normalizedPath = uploadPath.split('/').filter(Boolean).map(encodePathSegment).join('/');
 
-  return new URL(`uploads/${normalizedPath}`, originBaseUrl).toString();
+    return new URL(`uploads/${normalizedPath}`, originBaseUrl).toString();
 }
 
 function encodePathSegment(segment: string): string {
-  try {
-    return encodeURIComponent(decodeURIComponent(segment));
-  } catch {
-    return encodeURIComponent(segment);
-  }
+    try {
+        return encodeURIComponent(decodeURIComponent(segment));
+    } catch {
+        return encodeURIComponent(segment);
+    }
 }
 
 function isAbsoluteUrl(value: string): boolean {
-  return /^[a-z][a-z\d+\-.]*:/i.test(value) || value.startsWith('//');
+    return /^[a-z][a-z\d+\-.]*:/i.test(value) || value.startsWith('//');
 }
 
 function normalizeChapterListResponse(payload: unknown): ChapterListResponse {
-  if (Array.isArray(payload)) {
-    const data = payload.filter(isChapterDto);
-    const itemCount = data.length;
+    if (Array.isArray(payload)) {
+        const data = payload.filter(isChapterDto);
+        const itemCount = data.length;
+
+        return {
+            data,
+            meta: {
+                page: 1,
+                take: Math.max(1, itemCount || 10),
+                itemCount,
+                pageCount: 1,
+                hasPreviousPage: false,
+                hasNextPage: false,
+            },
+        };
+    }
+
+    if (isObject(payload) && Array.isArray(payload['data'])) {
+        const data = payload['data'].filter(isChapterDto);
+
+        return {
+            data,
+            meta: normalizePaginationMeta(payload['meta'], {}, data.length),
+        };
+    }
 
     return {
-      data,
-      meta: {
-        page: 1,
-        take: Math.max(1, itemCount || 10),
-        itemCount,
-        pageCount: 1,
-        hasPreviousPage: false,
-        hasNextPage: false,
-      },
+        data: [],
+        meta: normalizePaginationMeta(undefined, {}, 0),
     };
-  }
-
-  if (isObject(payload) && Array.isArray(payload['data'])) {
-    const data = payload['data'].filter(isChapterDto);
-
-    return {
-      data,
-      meta: normalizePaginationMeta(payload['meta'], {}, data.length),
-    };
-  }
-
-  return {
-    data: [],
-    meta: normalizePaginationMeta(undefined, {}, 0),
-  };
 }
 
 function normalizePaginationMeta(
-  payload: unknown,
-  query: NovelListQuery,
-  fallbackTotal: number,
+    payload: unknown,
+    query: NovelListQuery,
+    fallbackTotal: number,
 ): NovelListResponse['meta'] {
-  const page = readNumber(payload, 'page') ?? query.page ?? 1;
-  const take = readNumber(payload, 'take') ?? query.take ?? Math.max(1, fallbackTotal || 10);
-  const itemCount =
-    readNumber(payload, 'itemCount') ?? readNumber(payload, 'total') ?? fallbackTotal;
-  const pageCount = readNumber(payload, 'pageCount') ?? Math.max(1, Math.ceil(itemCount / take));
-  const hasPreviousPage = readBoolean(payload, 'hasPreviousPage') ?? page > 1;
-  const hasNextPage = readBoolean(payload, 'hasNextPage') ?? page < pageCount;
+    const page = readNumber(payload, 'page') ?? query.page ?? 1;
+    const take = readNumber(payload, 'take') ?? query.take ?? Math.max(1, fallbackTotal || 10);
+    const itemCount =
+        readNumber(payload, 'itemCount') ?? readNumber(payload, 'total') ?? fallbackTotal;
+    const pageCount = readNumber(payload, 'pageCount') ?? Math.max(1, Math.ceil(itemCount / take));
+    const hasPreviousPage = readBoolean(payload, 'hasPreviousPage') ?? page > 1;
+    const hasNextPage = readBoolean(payload, 'hasNextPage') ?? page < pageCount;
 
-  return { page, take, itemCount, pageCount, hasPreviousPage, hasNextPage };
+    return { page, take, itemCount, pageCount, hasPreviousPage, hasNextPage };
 }
 
 function isNovelDto(value: unknown): value is NovelDto {
-  if (!isObject(value)) {
-    return false;
-  }
+    if (!isObject(value)) {
+        return false;
+    }
 
-  return (
-    typeof value['id'] === 'string' &&
-    typeof value['title'] === 'string' &&
-    typeof value['slug'] === 'string' &&
-    typeof value['languageCode'] === 'string'
-  );
+    return (
+        typeof value['id'] === 'string' &&
+        typeof value['title'] === 'string' &&
+        typeof value['slug'] === 'string' &&
+        typeof value['languageCode'] === 'string'
+    );
 }
 
 function isChapterDto(value: unknown): value is ChapterDto {
-  if (!isObject(value)) {
-    return false;
-  }
+    if (!isObject(value)) {
+        return false;
+    }
 
-  return (
-    typeof value['id'] === 'string' &&
-    typeof value['novelId'] === 'string' &&
-    typeof value['content'] === 'string' &&
-    typeof value['volumeNumber'] === 'number' &&
-    typeof value['chapterNumber'] === 'number'
-  );
+    return (
+        typeof value['id'] === 'string' &&
+        typeof value['novelId'] === 'string' &&
+        typeof value['content'] === 'string' &&
+        typeof value['volumeNumber'] === 'number' &&
+        typeof value['chapterNumber'] === 'number'
+    );
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
+    return typeof value === 'object' && value !== null;
 }
 
 function readNumber(value: unknown, key: string): number | undefined {
-  if (!isObject(value)) {
-    return undefined;
-  }
+    if (!isObject(value)) {
+        return undefined;
+    }
 
-  const fieldValue = value[key];
-  return typeof fieldValue === 'number' ? fieldValue : undefined;
+    const fieldValue = value[key];
+    return typeof fieldValue === 'number' ? fieldValue : undefined;
 }
 
 function readBoolean(value: unknown, key: string): boolean | undefined {
-  if (!isObject(value)) {
-    return undefined;
-  }
+    if (!isObject(value)) {
+        return undefined;
+    }
 
-  const fieldValue = value[key];
-  return typeof fieldValue === 'boolean' ? fieldValue : undefined;
+    const fieldValue = value[key];
+    return typeof fieldValue === 'boolean' ? fieldValue : undefined;
 }
 
 function normalizeImportJobStatus(payload: unknown, fallbackJobId: string): ImportJobStatusDto {
-  if (!isObject(payload)) {
+    if (!isObject(payload)) {
+        return {
+            jobId: fallbackJobId,
+            status: 'unknown',
+            progress: 0,
+            message: 'Unexpected import status response.',
+        };
+    }
+
+    const jobId = readString(payload, 'jobId') ?? fallbackJobId;
+    const status = normalizeImportJobState(readString(payload, 'status'));
+    const rawProgress = readNumber(payload, 'progress') ?? readNumber(payload, 'percent') ?? 0;
+    const progress = Math.max(0, Math.min(100, rawProgress));
+    const message = readString(payload, 'message') ?? readString(payload, 'error');
+    const updatedAt = readString(payload, 'updatedAt') ?? readString(payload, 'createdAt');
+
     return {
-      jobId: fallbackJobId,
-      status: 'unknown',
-      progress: 0,
-      message: 'Unexpected import status response.',
+        jobId,
+        status,
+        progress,
+        ...(message ? { message } : {}),
+        ...(updatedAt ? { updatedAt } : {}),
     };
-  }
-
-  const jobId = readString(payload, 'jobId') ?? fallbackJobId;
-  const status = normalizeImportJobState(readString(payload, 'status'));
-  const rawProgress = readNumber(payload, 'progress') ?? readNumber(payload, 'percent') ?? 0;
-  const progress = Math.max(0, Math.min(100, rawProgress));
-  const message = readString(payload, 'message') ?? readString(payload, 'error');
-  const updatedAt = readString(payload, 'updatedAt') ?? readString(payload, 'createdAt');
-
-  return {
-    jobId,
-    status,
-    progress,
-    ...(message ? { message } : {}),
-    ...(updatedAt ? { updatedAt } : {}),
-  };
 }
 
 function normalizeImportJobState(status: string | undefined): ImportJobState {
-  const normalized = status?.toLowerCase();
+    const normalized = status?.toLowerCase();
 
-  if (
-    normalized === 'queued' ||
-    normalized === 'processing' ||
-    normalized === 'failed' ||
-    normalized === 'completed'
-  ) {
-    return normalized;
-  }
+    if (
+        normalized === 'queued' ||
+        normalized === 'processing' ||
+        normalized === 'failed' ||
+        normalized === 'completed'
+    ) {
+        return normalized;
+    }
 
-  return 'unknown';
+    return 'unknown';
 }
 
 function normalizeImportNovelResponse(payload: unknown): ImportNovelResponse {
-  if (typeof payload === 'string') {
+    if (typeof payload === 'string') {
+        return {
+            ...(payload ? { message: payload } : {}),
+        };
+    }
+
+    if (!isObject(payload)) {
+        return {};
+    }
+
+    const jobId = readString(payload, 'jobId') ?? readString(payload, 'id');
+    const message = readString(payload, 'message');
+
     return {
-      ...(payload ? { message: payload } : {}),
+        ...(jobId ? { jobId } : {}),
+        ...(message ? { message } : {}),
     };
-  }
-
-  if (!isObject(payload)) {
-    return {};
-  }
-
-  const jobId = readString(payload, 'jobId') ?? readString(payload, 'id');
-  const message = readString(payload, 'message');
-
-  return {
-    ...(jobId ? { jobId } : {}),
-    ...(message ? { message } : {}),
-  };
 }
 
 function readString(value: unknown, key: string): string | undefined {
-  if (!isObject(value)) {
-    return undefined;
-  }
+    if (!isObject(value)) {
+        return undefined;
+    }
 
-  const fieldValue = value[key];
-  return typeof fieldValue === 'string' ? fieldValue : undefined;
+    const fieldValue = value[key];
+    return typeof fieldValue === 'string' ? fieldValue : undefined;
 }
 
 export function toChapterAddress(point: ChapterNavigationPointDto): ChapterAddress {
-  return {
-    volumeNumber: point.volumeNumber,
-    chapterNumber: point.chapterNumber,
-    chapterSubNumber: point.chapterSubNumber,
-  };
+    return {
+        volumeNumber: point.volumeNumber,
+        chapterNumber: point.chapterNumber,
+        chapterSubNumber: point.chapterSubNumber,
+    };
 }

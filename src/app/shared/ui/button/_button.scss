@@ -1,0 +1,9 @@
+.mdc-button-loading {
+  .mdc-button__label {
+    visibility: hidden;
+  }
+
+  .mat-mdc-progress-spinner {
+    position: absolute;
+  }
+}

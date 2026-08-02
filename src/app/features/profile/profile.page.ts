@@ -6,17 +6,17 @@ import { SepiaButtonComponent } from '../../shared/ui/button/sepia-button.compon
 import { SepiaCardComponent } from '../../shared/ui/card/sepia-card.component';
 
 @Component({
-  selector: 'app-profile-page',
-  imports: [SepiaButtonComponent, SepiaCardComponent],
-  templateUrl: './profile.page.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-profile-page',
+    imports: [SepiaButtonComponent, SepiaCardComponent],
+    templateUrl: './profile.page.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfilePage {
-  readonly authState = inject(AuthStateService);
-  private readonly router = inject(Router);
+    readonly authState = inject(AuthStateService);
+    private readonly router = inject(Router);
 
-  logout(): void {
-    this.authState.logout();
-    void this.router.navigateByUrl('/login');
-  }
+    logout(): void {
+        this.authState.logout();
+        void this.router.navigateByUrl('/login');
+    }
 }

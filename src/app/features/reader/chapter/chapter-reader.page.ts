@@ -8,199 +8,200 @@ import { SepiaCardComponent } from '../../../shared/ui/card/sepia-card.component
 import { ReaderFeatureStore, ReaderTheme } from './reader-feature.store';
 
 @Component({
-  selector: 'app-chapter-reader-page',
-  imports: [SepiaButtonComponent, SepiaCardComponent],
-  templateUrl: './chapter-reader.page.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-chapter-reader-page',
+    imports: [SepiaButtonComponent, SepiaCardComponent],
+    templateUrl: './chapter-reader.page.html',
+    styleUrls: ['./chapter-reader.page.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChapterReaderPage {
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
-  readonly store = inject(ReaderFeatureStore);
-  private readonly routeParamMap = toSignal(this.route.paramMap, {
-    initialValue: this.route.snapshot.paramMap,
-  });
-  private readonly queryParamMap = toSignal(this.route.queryParamMap, {
-    initialValue: this.route.snapshot.queryParamMap,
-  });
-
-  readonly readerParams = computed(() => {
-    const map = this.routeParamMap();
-    const novelId = map.get('novelId');
-    const volumeNumber = map.get('volumeNumber');
-    const chapterNumber = map.get('chapterNumber');
-    const chapterSubNumber = map.get('chapterSubNumber');
-
-    if (!novelId || !volumeNumber || !chapterNumber) {
-      return null;
-    }
-
-    return {
-      novelId,
-      address: {
-        volumeNumber: Number(volumeNumber),
-        chapterNumber: Number(chapterNumber),
-        chapterSubNumber: chapterSubNumber ? Number(chapterSubNumber) : undefined,
-      },
-    };
-  });
-
-  readonly chapterParagraphs = computed(() => {
-    const content = this.store.activeChapter()?.content ?? '';
-
-    return content
-      .split(/\n+/g)
-      .map((chunk) => chunk.trim())
-      .filter((chunk) => !!chunk.length);
-  });
-
-  private readonly syncReaderSettingsFromQueryEffect = effect(() => {
-    const params = this.queryParamMap();
-    const fontSize = parseBoundedNumber(params.get('fs'), 20, 14, 32);
-    const lineHeight = parseBoundedNumber(params.get('lh'), 1.8, 1.2, 2.4);
-    const theme = parseTheme(params.get('theme'));
-    const settings = params.get('settings');
-
-    this.store.setFontSize(fontSize);
-    this.store.setLineHeight(lineHeight);
-    this.store.setTheme(theme);
-
-    if (settings === 'open' && !this.store.settingsOpen()) {
-      this.store.toggleSettings();
-    }
-
-    if (settings !== 'open' && this.store.settingsOpen()) {
-      this.store.toggleSettings();
-    }
-  });
-
-  private readonly loadChapterEffect = effect(() => {
-    const params = this.readerParams();
-
-    if (!params || !isValidAddress(params.address)) {
-      return;
-    }
-
-    void this.store.loadChapter(params.novelId, params.address);
-  });
-
-  goNext(): void {
-    const params = this.readerParams();
-    const nextAddress = this.store.getNextAddress();
-
-    if (!params || !nextAddress) {
-      return;
-    }
-
-    void this.navigateToAddress(params.novelId, nextAddress);
-  }
-
-  goPrev(): void {
-    const params = this.readerParams();
-    const prevAddress = this.store.getPrevAddress();
-
-    if (!params || !prevAddress) {
-      return;
-    }
-
-    void this.navigateToAddress(params.novelId, prevAddress);
-  }
-
-  goToToc(): void {
-    const params = this.readerParams();
-
-    if (!params) {
-      return;
-    }
-
-    void this.router.navigate(['/novel', params.novelId]);
-  }
-
-  toggleReaderSettings(): void {
-    this.store.toggleSettings();
-    void this.syncReaderSettingsToUrl();
-  }
-
-  adjustFontSize(delta: number): void {
-    this.store.changeFontSize(delta);
-    void this.syncReaderSettingsToUrl();
-  }
-
-  adjustLineHeight(delta: number): void {
-    this.store.changeLineHeight(delta);
-    void this.syncReaderSettingsToUrl();
-  }
-
-  setTheme(theme: ReaderTheme): void {
-    this.store.setTheme(theme);
-    void this.syncReaderSettingsToUrl();
-  }
-
-  resetReaderSettings(): void {
-    this.store.resetReadingPreferences();
-    void this.syncReaderSettingsToUrl();
-  }
-
-  themeLabel(theme: ReaderTheme): string {
-    return this.store.activeTheme() === theme ? `- ${capitalize(theme)}` : capitalize(theme);
-  }
-
-  private syncReaderSettingsToUrl(): Promise<boolean> {
-    return this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: {
-        fs: this.store.fontSize(),
-        lh: Number(this.store.lineHeight().toFixed(1)),
-        theme: this.store.activeTheme(),
-        settings: this.store.settingsOpen() ? 'open' : null,
-      },
-      queryParamsHandling: 'merge',
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+    readonly store = inject(ReaderFeatureStore);
+    private readonly routeParamMap = toSignal(this.route.paramMap, {
+        initialValue: this.route.snapshot.paramMap,
     });
-  }
+    private readonly queryParamMap = toSignal(this.route.queryParamMap, {
+        initialValue: this.route.snapshot.queryParamMap,
+    });
 
-  private navigateToAddress(novelId: string, address: ChapterAddress): Promise<boolean> {
-    return this.router.navigate([
-      '/novel',
-      novelId,
-      'chapter',
-      address.volumeNumber,
-      address.chapterNumber,
-      address.chapterSubNumber ?? 0,
-    ]);
-  }
+    readonly readerParams = computed(() => {
+        const map = this.routeParamMap();
+        const novelId = map.get('novelId');
+        const volumeNumber = map.get('volumeNumber');
+        const chapterNumber = map.get('chapterNumber');
+        const chapterSubNumber = map.get('chapterSubNumber');
+
+        if (!novelId || !volumeNumber || !chapterNumber) {
+            return null;
+        }
+
+        return {
+            novelId,
+            address: {
+                volumeNumber: Number(volumeNumber),
+                chapterNumber: Number(chapterNumber),
+                chapterSubNumber: chapterSubNumber ? Number(chapterSubNumber) : undefined,
+            },
+        };
+    });
+
+    readonly chapterParagraphs = computed(() => {
+        const content = this.store.activeChapter()?.content ?? '';
+
+        return content
+            .split(/\n+/g)
+            .map((chunk) => chunk.trim())
+            .filter((chunk) => !!chunk.length);
+    });
+
+    private readonly syncReaderSettingsFromQueryEffect = effect(() => {
+        const params = this.queryParamMap();
+        const fontSize = parseBoundedNumber(params.get('fs'), 20, 14, 32);
+        const lineHeight = parseBoundedNumber(params.get('lh'), 1.8, 1.2, 2.4);
+        const theme = parseTheme(params.get('theme'));
+        const settings = params.get('settings');
+
+        this.store.setFontSize(fontSize);
+        this.store.setLineHeight(lineHeight);
+        this.store.setTheme(theme);
+
+        if (settings === 'open' && !this.store.settingsOpen()) {
+            this.store.toggleSettings();
+        }
+
+        if (settings !== 'open' && this.store.settingsOpen()) {
+            this.store.toggleSettings();
+        }
+    });
+
+    private readonly loadChapterEffect = effect(() => {
+        const params = this.readerParams();
+
+        if (!params || !isValidAddress(params.address)) {
+            return;
+        }
+
+        void this.store.loadChapter(params.novelId, params.address);
+    });
+
+    goNext(): void {
+        const params = this.readerParams();
+        const nextAddress = this.store.getNextAddress();
+
+        if (!params || !nextAddress) {
+            return;
+        }
+
+        void this.navigateToAddress(params.novelId, nextAddress);
+    }
+
+    goPrev(): void {
+        const params = this.readerParams();
+        const prevAddress = this.store.getPrevAddress();
+
+        if (!params || !prevAddress) {
+            return;
+        }
+
+        void this.navigateToAddress(params.novelId, prevAddress);
+    }
+
+    goToToc(): void {
+        const params = this.readerParams();
+
+        if (!params) {
+            return;
+        }
+
+        void this.router.navigate(['/novel', params.novelId]);
+    }
+
+    toggleReaderSettings(): void {
+        this.store.toggleSettings();
+        void this.syncReaderSettingsToUrl();
+    }
+
+    adjustFontSize(delta: number): void {
+        this.store.changeFontSize(delta);
+        void this.syncReaderSettingsToUrl();
+    }
+
+    adjustLineHeight(delta: number): void {
+        this.store.changeLineHeight(delta);
+        void this.syncReaderSettingsToUrl();
+    }
+
+    setTheme(theme: ReaderTheme): void {
+        this.store.setTheme(theme);
+        void this.syncReaderSettingsToUrl();
+    }
+
+    resetReaderSettings(): void {
+        this.store.resetReadingPreferences();
+        void this.syncReaderSettingsToUrl();
+    }
+
+    themeLabel(theme: ReaderTheme): string {
+        return this.store.activeTheme() === theme ? `- ${capitalize(theme)}` : capitalize(theme);
+    }
+
+    private syncReaderSettingsToUrl(): Promise<boolean> {
+        return this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: {
+                fs: this.store.fontSize(),
+                lh: Number(this.store.lineHeight().toFixed(1)),
+                theme: this.store.activeTheme(),
+                settings: this.store.settingsOpen() ? 'open' : null,
+            },
+            queryParamsHandling: 'merge',
+        });
+    }
+
+    private navigateToAddress(novelId: string, address: ChapterAddress): Promise<boolean> {
+        return this.router.navigate([
+            '/novel',
+            novelId,
+            'chapter',
+            address.volumeNumber,
+            address.chapterNumber,
+            address.chapterSubNumber ?? 0,
+        ]);
+    }
 }
 
 function isValidAddress(address: ChapterAddress): boolean {
-  return (
-    Number.isFinite(address.volumeNumber) &&
-    Number.isFinite(address.chapterNumber) &&
-    (address.chapterSubNumber === undefined || Number.isFinite(address.chapterSubNumber))
-  );
+    return (
+        Number.isFinite(address.volumeNumber) &&
+        Number.isFinite(address.chapterNumber) &&
+        (address.chapterSubNumber === undefined || Number.isFinite(address.chapterSubNumber))
+    );
 }
 
 function parseBoundedNumber(
-  value: string | null,
-  fallback: number,
-  min: number,
-  max: number,
+    value: string | null,
+    fallback: number,
+    min: number,
+    max: number,
 ): number {
-  if (!value) {
-    return fallback;
-  }
+    if (!value) {
+        return fallback;
+    }
 
-  const parsed = Number(value);
+    const parsed = Number(value);
 
-  if (!Number.isFinite(parsed)) {
-    return fallback;
-  }
+    if (!Number.isFinite(parsed)) {
+        return fallback;
+    }
 
-  return Math.max(min, Math.min(parsed, max));
+    return Math.max(min, Math.min(parsed, max));
 }
 
 function parseTheme(value: string | null): ReaderTheme {
-  return value === 'light' || value === 'dark' || value === 'sepia' ? value : 'sepia';
+    return value === 'light' || value === 'dark' || value === 'sepia' ? value : 'sepia';
 }
 
 function capitalize(value: string): string {
-  return value.charAt(0).toUpperCase() + value.slice(1);
+    return value.charAt(0).toUpperCase() + value.slice(1);
 }

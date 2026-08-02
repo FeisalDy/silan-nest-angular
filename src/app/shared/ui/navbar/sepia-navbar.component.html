@@ -1,0 +1,155 @@
+<header class="app-navbar">
+    <div class="app-navbar-desktop">
+        <a routerLink="/" class="brand brand-lockup">
+            <span class="brand-title">Silan</span>
+            <span class="brand-subtitle">Sepia Scholar</span>
+        </a>
+
+        <div class="search-slot" (click)="$event.stopPropagation()">
+            <label class="global-search-wrap">
+                <span class="search-prefix">Search</span>
+                <input
+                    type="search"
+                    class="global-search-input"
+                    aria-label="Search novels"
+                    placeholder="Search novels, aliases..."
+                    [value]="searchStore.query()"
+                    (input)="onSearchInput($event)"
+                    (focus)="showQuickResults.set(true)"
+                />
+            </label>
+
+            @if (showQuickResults() && (searchStore.query() || searchStore.error())) {
+                <div class="quick-results-panel">
+                    @if (searchStore.isLoading()) {
+                        <p>Searching...</p>
+                    } @else if (searchStore.error()) {
+                        <p class="error-text">{{ searchStore.error() }}</p>
+                    } @else {
+                        @for (novel of searchStore.quickResults(); track novel.id) {
+                            <a
+                                [routerLink]="['/novel', novel.slug || novel.id]"
+                                (click)="onQuickResultNavigate()"
+                            >
+                                <strong>{{ novel.title }}</strong>
+                                <small>{{ novel.author?.name || 'Unknown author' }}</small>
+                            </a>
+                        } @empty {
+                            <p>No quick results found.</p>
+                        }
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="navbar-actions">
+            @if (isEditorOrAdmin()) {
+                <button type="button" class="icon-btn" (click)="goToAdmin()">Dashboard</button>
+            }
+            <!--          TODO: Fix the other theme-->
+            <!--          <button type="button" class="icon-btn" (click)="cycleTheme()">Theme: {{ activeTheme() }}</button>-->
+            <button type="button" class="icon-btn" (click)="goToProfile()">
+                {{ authState.isAuthenticated() ? 'Profile' : 'Login' }}
+            </button>
+            <!--          @if (authState.isAuthenticated()) {-->
+            <!--            <button type="button" class="icon-btn" (click)="logout()">Logout</button>-->
+            <!--          }-->
+        </div>
+    </div>
+
+    <div class="app-navbar-mobile">
+        <a routerLink="/" class="brand">Silan</a>
+        <div class="navbar-actions">
+            <button
+                type="button"
+                class="icon-btn"
+                [attr.aria-expanded]="searchStore.mobileSearchOpen()"
+                (click)="searchStore.toggleMobileSearch()"
+            >
+                Search
+            </button>
+            <button
+                type="button"
+                class="icon-btn"
+                [attr.aria-expanded]="searchStore.mobileMenuOpen()"
+                (click)="searchStore.toggleMobileMenu()"
+            >
+                Menu
+            </button>
+        </div>
+    </div>
+</header>
+
+@if (searchStore.mobileSearchOpen()) {
+    <section class="mobile-search-overlay" (click)="searchStore.closeMobileSearch()">
+        <div
+            class="mobile-search-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Global search"
+            (click)="$event.stopPropagation()"
+        >
+            <div class="mobile-search-head">
+                <strong>Global Search</strong>
+                <button type="button" class="icon-btn" (click)="searchStore.closeMobileSearch()">
+                    Close
+                </button>
+            </div>
+
+            <label class="global-search-wrap mobile-search-wrap">
+                <!--            <span class="search-prefix">Search</span>-->
+                <input
+                    type="search"
+                    class="global-search-input"
+                    aria-label="Search novels"
+                    placeholder="Search novels..."
+                    [value]="searchStore.query()"
+                    (input)="onSearchInput($event)"
+                />
+            </label>
+
+            @if (searchStore.query() || searchStore.error()) {
+                <div class="quick-results-panel mobile-results">
+                    @if (searchStore.isLoading()) {
+                        <p>Searching...</p>
+                    } @else {
+                        @for (novel of searchStore.quickResults(); track novel.id) {
+                            <a
+                                [routerLink]="['/novel', novel.slug || novel.id]"
+                                (click)="searchStore.closeMobileSearch(); onQuickResultNavigate()"
+                            >
+                                <strong>{{ novel.title }}</strong>
+                                <small>{{ novel.author?.name || 'Unknown author' }}</small>
+                            </a>
+                        } @empty {
+                            <p>No quick results found.</p>
+                        }
+                    }
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@if (searchStore.mobileMenuOpen()) {
+    <section class="mobile-menu-sheet" role="dialog" aria-modal="true" aria-label="Mobile menu">
+        <div class="mobile-menu-head">
+            <strong>Menu</strong>
+            <button type="button" class="icon-btn" (click)="searchStore.closeMobileMenu()">
+                Close
+            </button>
+        </div>
+        <a routerLink="/browse" (click)="searchStore.closeMobileMenu()">Browse</a>
+        <a routerLink="/profile" (click)="searchStore.closeMobileMenu()">Profile</a>
+        @if (isEditorOrAdmin()) {
+            <a routerLink="/admin" (click)="searchStore.closeMobileMenu()">Dashboard</a>
+        }
+        <!--        TODO: fix other theme-->
+        <!--        <button type="button" class="mobile-menu-action" (click)="cycleTheme()">Theme: {{ activeTheme() }}</button>-->
+        @if (authState.isAuthenticated()) {
+            <button type="button" class="mobile-menu-action" (click)="onMobileLogout()">
+                Logout
+            </button>
+        }
+    </section>
+}

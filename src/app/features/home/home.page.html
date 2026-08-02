@@ -1,121 +1,129 @@
-<main class="page-shell home-shell">
-  <!--      <app-sepia-card title="The Sepia Scholar" subtitle="Focused reading in a calm, warm layout.">-->
-  <app-sepia-card>
-    @if (store.discoveryError()) {
-      <p class="error-text" aria-live="polite">{{ store.discoveryError() }}</p>
-    } @else if (store.discoveryLoading()) {
-      <p class="state-note" aria-live="polite">Loading discovery feed...</p>
-    }
-
-    @if (activeFeatured(); as feature) {
-      <section class="featured-carousel">
-        <article class="featured-content">
-          <img
-            [src]="feature.coverUrl || fallbackCover"
-            [alt]="feature.title"
-            class="featured-cover"
-          />
-          <div>
-            <p class="featured-kicker">Featured</p>
-            <h2>{{ feature.title }}</h2>
-            <p class="featured-synopsis">
-              {{
-                feature.synopsis ||
-                  'Explore this highlighted novel from the
-                        library.'
-              }}
-            </p>
-            <div class="reader-toolbar mt-4">
-              <app-sepia-button
-                label="Read featured"
-                (pressed)="openNovel(feature.slug || feature.id)"
-              />
-              <app-sepia-button label="Browse all" variant="ghost" (pressed)="openBrowse()" />
-            </div>
-          </div>
-        </article>
-
-        @if (store.featuredNovels().length > 1) {
-          <div class="featured-dots" aria-label="Featured carousel controls">
-            @for (novel of store.featuredNovels(); track novel.id; let i = $index) {
-              <button
-                type="button"
-                class="featured-dot"
-                [class.featured-dot-active]="i === featuredIndex()"
-                [attr.aria-label]="'View featured novel ' + (i + 1)"
-                (click)="setFeatured(i)"
-              ></button>
-            }
-          </div>
+<main class="page-shell home-shell space-y-6">
+    <!--      <app-sepia-card title="The Sepia Scholar" subtitle="Focused reading in a calm, warm layout.">-->
+    <app-sepia-card>
+        @if (store.discoveryError()) {
+            <p class="error-text" aria-live="polite">{{ store.discoveryError() }}</p>
+        } @else if (store.discoveryLoading()) {
+            <p class="state-note" aria-live="polite">Loading discovery feed...</p>
         }
-      </section>
-    }
-  </app-sepia-card>
 
-  <section class="discovery-grid mt-6">
-    <app-sepia-card
-      title="Latest Updates"
-      subtitle="Recently updated stories"
-      class="discovery-main"
-    >
-      <div class="latest-list">
-        @for (novel of store.latestUpdates(); track novel.id) {
-          <article
-            class="latest-item"
-            tabindex="0"
-            (click)="openNovel(novel.slug || novel.id)"
-            (keydown.enter)="openNovel(novel.slug || novel.id)"
-            (keydown.space)="onItemKeydown($event, novel.slug || novel.id)"
-          >
-            <img [src]="novel.coverUrl || fallbackCover" [alt]="novel.title" class="latest-thumb" />
-            <div>
-              <h3>{{ novel.title }}</h3>
-              <p>{{ timeAgo(novel.createdAt) }}</p>
-            </div>
-          </article>
-        } @empty {
-          @if (!store.discoveryLoading()) {
-            <p>No latest updates yet.</p>
-          }
+        @if (activeFeatured(); as feature) {
+            <section class="featured-carousel">
+                <article class="featured-content">
+                    <img
+                        [src]="feature.coverUrl || fallbackCover"
+                        [alt]="feature.title"
+                        class="featured-cover"
+                    />
+                    <div>
+                        <p class="featured-kicker">Featured</p>
+                        <h2>{{ feature.title }}</h2>
+                        <p class="featured-synopsis">
+                            {{
+                                feature.synopsis ||
+                                    'Explore this highlighted novel from the
+                  library.'
+                            }}
+                        </p>
+                        <div class="reader-toolbar mt-4">
+                            <app-sepia-button
+                                label="Read featured"
+                                (pressed)="openNovel(feature.slug || feature.id)"
+                            />
+                            <app-sepia-button
+                                label="Browse all"
+                                variant="ghost"
+                                (pressed)="openBrowse()"
+                            />
+                        </div>
+                    </div>
+                </article>
+
+                @if (store.featuredNovels().length > 1) {
+                    <div class="featured-dots" aria-label="Featured carousel controls">
+                        @for (novel of store.featuredNovels(); track novel.id; let i = $index) {
+                            <button
+                                type="button"
+                                class="featured-dot"
+                                [class.featured-dot-active]="i === featuredIndex()"
+                                [attr.aria-label]="'View featured novel ' + (i + 1)"
+                                (click)="setFeatured(i)"
+                            ></button>
+                        }
+                    </div>
+                }
+            </section>
         }
-      </div>
     </app-sepia-card>
 
-    <app-sepia-card
-      title="Top Ranked"
-      subtitle="Community favorites"
-      class="discovery-side"
-      variant="subtle"
-    >
-      <ol class="rank-list">
-        @for (novel of store.topRanked(); track novel.id; let i = $index) {
-          <li>
-            <span class="rank-number">#{{ i + 1 }}</span>
-            <a [routerLink]="['/novel', novel.slug || novel.id]">{{ novel.title }}</a>
-          </li>
-        } @empty {
-          <li>No rankings available.</li>
-        }
-      </ol>
-    </app-sepia-card>
-  </section>
-
-  <app-sepia-card title="New Arrivals" subtitle="Fresh additions" class="mt-6" variant="subtle">
-    <div class="new-arrivals-row">
-      @for (novel of store.newArrivals(); track novel.id) {
-        <article
-          class="arrival-card"
-          tabindex="0"
-          (click)="openNovel(novel.slug || novel.id)"
-          (keydown.enter)="openNovel(novel.slug || novel.id)"
-          (keydown.space)="onItemKeydown($event, novel.slug || novel.id)"
+<!--    <section class="discovery-grid mt-6">-->
+        <app-sepia-card
+            title="Latest Updates"
+            subtitle="Recently updated stories"
+            class="discovery-main"
         >
-          <img [src]="novel.coverUrl || fallbackCover" [alt]="novel.title" />
-          <h4>{{ novel.title }}</h4>
-        </article>
-      } @empty {
-        <p>No new arrivals yet.</p>
-      }
-    </div>
-  </app-sepia-card>
+            <div class="latest-list">
+                @for (novel of store.latestUpdates(); track novel.id) {
+                    <article
+                        class="latest-item"
+                        tabindex="0"
+                        (click)="openNovel(novel.slug || novel.id)"
+                        (keydown.enter)="openNovel(novel.slug || novel.id)"
+                        (keydown.space)="onItemKeydown($event, novel.slug || novel.id)"
+                    >
+                        <img
+                            [src]="novel.coverUrl || fallbackCover"
+                            [alt]="novel.title"
+                            class="latest-thumb"
+                        />
+                        <div>
+                            <h3>{{ novel.title }}</h3>
+                            <p>{{ timeAgo(novel.createdAt) }}</p>
+                        </div>
+                    </article>
+                } @empty {
+                    @if (!store.discoveryLoading()) {
+                        <p>No latest updates yet.</p>
+                    }
+                }
+            </div>
+        </app-sepia-card>
+
+<!--        <app-sepia-card-->
+<!--            title="Top Ranked"-->
+<!--            subtitle="Community favorites"-->
+<!--            class="discovery-side"-->
+<!--            variant="subtle"-->
+<!--        >-->
+<!--            <ol class="rank-list">-->
+<!--                @for (novel of store.topRanked(); track novel.id; let i = $index) {-->
+<!--                    <li>-->
+<!--                        <span class="rank-number">#{{ i + 1 }}</span>-->
+<!--                        <a [routerLink]="['/novel', novel.slug || novel.id]">{{ novel.title }}</a>-->
+<!--                    </li>-->
+<!--                } @empty {-->
+<!--                    <li>No rankings available.</li>-->
+<!--                }-->
+<!--            </ol>-->
+<!--        </app-sepia-card>-->
+<!--    </section>-->
+
+    <app-sepia-card title="New Arrivals" subtitle="Fresh additions" variant="subtle">
+        <div class="new-arrivals-row">
+            @for (novel of store.newArrivals(); track novel.id) {
+                <article
+                    class="arrival-card"
+                    tabindex="0"
+                    (click)="openNovel(novel.slug || novel.id)"
+                    (keydown.enter)="openNovel(novel.slug || novel.id)"
+                    (keydown.space)="onItemKeydown($event, novel.slug || novel.id)"
+                >
+                    <img [src]="novel.coverUrl || fallbackCover" [alt]="novel.title" />
+                    <h4>{{ novel.title }}</h4>
+                </article>
+            } @empty {
+                <p>No new arrivals yet.</p>
+            }
+        </div>
+    </app-sepia-card>
 </main>

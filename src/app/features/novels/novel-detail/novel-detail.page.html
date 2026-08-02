@@ -1,96 +1,111 @@
 <main class="page-shell">
-  @if (store.selectedNovel(); as novel) {
-    <app-sepia-card class="novel-hub-header" variant="subtle">
-      <section class="novel-hub-grid">
-        <img [src]="novel.coverUrl || fallbackCover" [alt]="novel.title" class="novel-cover" />
-        <div class="novel-hub-main">
-          <p class="novel-kicker">Novel Hub</p>
-          <h1 class="novel-title">{{ novel.title }}</h1>
+    @if (store.selectedNovel(); as novel) {
+        <app-sepia-card class="novel-hub-header" variant="subtle">
+            <section class="novel-hub-grid">
+                <img
+                    [src]="novel.coverUrl || fallbackCover"
+                    [alt]="novel.title"
+                    class="novel-cover"
+                />
+                <div class="novel-hub-main">
+                    <p class="novel-kicker">Novel Hub</p>
+                    <h1 class="novel-title">{{ novel.title }}</h1>
 
-          <div class="novel-meta-row">
-            <span class="novel-meta-chip">{{ novel.status || 'unknown' }}</span>
-            <!--                  <span class="novel-meta-chip">{{ novel.languageCode || 'n/a' }}</span>-->
-            @if (novel.author?.name) {
-              <span class="novel-meta-chip">By {{ novel.author?.name }}</span>
-            }
-          </div>
+                    <div class="novel-meta-row">
+                        <span class="novel-meta-chip">{{ novel.status || 'unknown' }}</span>
+                        <!--                  <span class="novel-meta-chip">{{ novel.languageCode || 'n/a' }}</span>-->
+                        @if (novel.author?.name) {
+                            <span class="novel-meta-chip">By {{ novel.author?.name }}</span>
+                        }
+                    </div>
 
-          <p class="novel-synopsis">{{ novel.synopsis || 'No synopsis available yet.' }}</p>
+                    <p class="novel-synopsis">
+                        {{ novel.synopsis || 'No synopsis available yet.' }}
+                    </p>
 
-          @if (novel.aliases?.length) {
-            <div class="novel-aliases-wrap">
-              <span class="novel-alias-label">Aliases</span>
-              <div class="novel-aliases-row">
-                @for (alias of novel.aliases; track alias) {
-                  <span class="novel-alias-chip">{{ alias }}</span>
+                    @if (novel.aliases?.length) {
+                        <div class="novel-aliases-wrap">
+                            <span class="novel-alias-label">Aliases</span>
+                            <div class="novel-aliases-row">
+                                @for (alias of novel.aliases; track alias) {
+                                    <span class="novel-alias-chip">{{ alias }}</span>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="reader-toolbar mt-4">
+                        <app-sepia-button label="Start Reading" (pressed)="startReading()" />
+                        <app-sepia-button
+                            label="Back to Browse"
+                            variant="ghost"
+                            (pressed)="goBrowse()"
+                        />
+                    </div>
+                </div>
+            </section>
+        </app-sepia-card>
+
+        <app-sepia-card title="Table of Contents" class="mt-6">
+            <section class="grid gap-3">
+                @for (chapter of store.novelChapters(); track chapter.id) {
+                    <a
+                        class="reader-nav-link toc-entry"
+                        href=""
+                        (click)="
+                            openChapter(
+                                $event,
+                                chapter.novelId,
+                                chapter.volumeNumber,
+                                chapter.chapterNumber,
+                                chapter.chapterSubNumber
+                            )
+                        "
+                    >
+                        <strong>
+                            Vol {{ chapter.volumeNumber }} - Ch {{ chapter.chapterNumber
+                            }}{{
+                                chapter.chapterSubNumber !== 0 ? '.' + chapter.chapterSubNumber : ''
+                            }}</strong
+                        >
+                        <small>{{ chapter.title || 'Untitled chapter' }}</small>
+                    </a>
+                } @empty {
+                    <p class="state-note" aria-live="polite">No chapters available yet.</p>
                 }
-              </div>
+            </section>
+
+            <div class="toc-footer mt-4">
+                <p>
+                    Showing {{ store.novelChapters().length }} chapter(s) - Page
+                    {{ store.tocMeta().page }} of
+                    {{ store.tocMeta().pageCount }}
+                </p>
+                <div class="reader-toolbar">
+                    <app-sepia-button
+                        label="Previous"
+                        variant="ghost"
+                        [disabled]="!store.hasPrevTocPage()"
+                        (pressed)="goPrevTocPage()"
+                    />
+                    <app-sepia-button
+                        label="Next"
+                        variant="ghost"
+                        [disabled]="!store.hasNextTocPage()"
+                        (pressed)="goNextTocPage()"
+                    />
+                </div>
             </div>
-          }
-
-          <div class="reader-toolbar mt-4">
-            <app-sepia-button label="Start Reading" (pressed)="startReading()" />
-            <app-sepia-button label="Back to Browse" variant="ghost" (pressed)="goBrowse()" />
-          </div>
-        </div>
-      </section>
-    </app-sepia-card>
-
-    <app-sepia-card title="Table of Contents" class="mt-6">
-      <section class="grid gap-3">
-        @for (chapter of store.novelChapters(); track chapter.id) {
-          <a
-            class="reader-nav-link toc-entry"
-            href=""
-            (click)="
-              openChapter(
-                $event,
-                chapter.novelId,
-                chapter.volumeNumber,
-                chapter.chapterNumber,
-                chapter.chapterSubNumber
-              )
-            "
-          >
-            <strong>
-              Vol {{ chapter.volumeNumber }} - Ch {{ chapter.chapterNumber
-              }}{{ chapter.chapterSubNumber !== 0 ? '.' + chapter.chapterSubNumber : '' }}</strong
-            >
-            <small>{{ chapter.title || 'Untitled chapter' }}</small>
-          </a>
-        } @empty {
-          <p class="state-note" aria-live="polite">No chapters available yet.</p>
-        }
-      </section>
-
-      <div class="toc-footer mt-4">
-        <p>
-          Showing {{ store.novelChapters().length }} chapter(s) - Page {{ store.tocMeta().page }} of
-          {{ store.tocMeta().pageCount }}
-        </p>
-        <div class="reader-toolbar">
-          <app-sepia-button
-            label="Previous"
-            variant="ghost"
-            [disabled]="!store.hasPrevTocPage()"
-            (pressed)="goPrevTocPage()"
-          />
-          <app-sepia-button
-            label="Next"
-            variant="ghost"
-            [disabled]="!store.hasNextTocPage()"
-            (pressed)="goNextTocPage()"
-          />
-        </div>
-      </div>
-    </app-sepia-card>
-  } @else {
-    <app-sepia-card title="Novel Detail">
-      @if (store.detailLoading()) {
-        <p class="state-note" aria-live="polite">Loading novel...</p>
-      } @else {
-        <p class="error-text" aria-live="polite">{{ store.detailError() ?? 'Novel not found.' }}</p>
-      }
-    </app-sepia-card>
-  }
+        </app-sepia-card>
+    } @else {
+        <app-sepia-card title="Novel Detail">
+            @if (store.detailLoading()) {
+                <p class="state-note" aria-live="polite">Loading novel...</p>
+            } @else {
+                <p class="error-text" aria-live="polite">
+                    {{ store.detailError() ?? 'Novel not found.' }}
+                </p>
+            }
+        </app-sepia-card>
+    }
 </main>

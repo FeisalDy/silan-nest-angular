@@ -9,81 +9,81 @@ import { SepiaInputComponent } from '../../../shared/ui/input/sepia-input.compon
 import { NovelsFeatureStore } from '../novels-feature.store';
 
 @Component({
-  selector: 'app-browse-page',
-  imports: [
-    ReactiveFormsModule,
-    SepiaButtonComponent,
-    SepiaCardComponent,
-    SepiaInputComponent,
-    RouterLink,
-  ],
-  templateUrl: './browse.page.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-browse-page',
+    imports: [
+        ReactiveFormsModule,
+        SepiaButtonComponent,
+        SepiaCardComponent,
+        SepiaInputComponent,
+        RouterLink,
+    ],
+    templateUrl: './browse.page.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BrowsePage {
-  readonly store = inject(NovelsFeatureStore);
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
-  private readonly queryParamMap = toSignal(this.route.queryParamMap, {
-    initialValue: this.route.snapshot.queryParamMap,
-  });
-  readonly searchControl = new FormControl('', { nonNullable: true });
-  readonly fallbackCover = 'https://placehold.co/120x172/fdfaf3/433422?text=Silan';
-  readonly fallbackAuthorPhoto = 'https://placehold.co/48x48/fdfaf3/433422?text=A';
-
-  constructor() {
-    effect(() => {
-      const params = this.queryParamMap();
-      const q = params.get('q') ?? undefined;
-      const page = parsePositiveNumber(params.get('page')) ?? 1;
-      const take = parsePositiveNumber(params.get('take')) ?? 10;
-
-      this.store.setBrowseQuery({ q, page, take, order: 'ASC' });
-      this.searchControl.setValue(q ?? '', { emitEvent: false });
-      void this.store.loadBrowse();
+    readonly store = inject(NovelsFeatureStore);
+    private readonly router = inject(Router);
+    private readonly route = inject(ActivatedRoute);
+    private readonly queryParamMap = toSignal(this.route.queryParamMap, {
+        initialValue: this.route.snapshot.queryParamMap,
     });
-  }
+    readonly searchControl = new FormControl('', { nonNullable: true });
+    readonly fallbackCover = 'https://placehold.co/120x172/fdfaf3/433422?text=Silan';
+    readonly fallbackAuthorPhoto = 'https://placehold.co/48x48/fdfaf3/433422?text=A';
 
-  onSearch(event: Event): void {
-    event.preventDefault();
-    this.store.setSearch(this.searchControl.getRawValue());
-    void this.syncBrowseQueryToUrl();
-  }
+    constructor() {
+        effect(() => {
+            const params = this.queryParamMap();
+            const q = params.get('q') ?? undefined;
+            const page = parsePositiveNumber(params.get('page')) ?? 1;
+            const take = parsePositiveNumber(params.get('take')) ?? 10;
 
-  goNext(): void {
-    this.store.nextPage();
-    void this.syncBrowseQueryToUrl();
-  }
+            this.store.setBrowseQuery({ q, page, take, order: 'ASC' });
+            this.searchControl.setValue(q ?? '', { emitEvent: false });
+            void this.store.loadBrowse();
+        });
+    }
 
-  goPrev(): void {
-    this.store.prevPage();
-    void this.syncBrowseQueryToUrl();
-  }
+    onSearch(event: Event): void {
+        event.preventDefault();
+        this.store.setSearch(this.searchControl.getRawValue());
+        void this.syncBrowseQueryToUrl();
+    }
 
-  openNovel(identifier: string): void {
-    void this.router.navigate(['/novel', identifier]);
-  }
+    goNext(): void {
+        this.store.nextPage();
+        void this.syncBrowseQueryToUrl();
+    }
 
-  private syncBrowseQueryToUrl(): Promise<boolean> {
-    const query = this.store.query();
+    goPrev(): void {
+        this.store.prevPage();
+        void this.syncBrowseQueryToUrl();
+    }
 
-    return this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: {
-        ...(query.q ? { q: query.q } : { q: null }),
-        page: query.page ?? 1,
-        take: query.take ?? 10,
-      },
-      queryParamsHandling: 'merge',
-    });
-  }
+    openNovel(identifier: string): void {
+        void this.router.navigate(['/novel', identifier]);
+    }
+
+    private syncBrowseQueryToUrl(): Promise<boolean> {
+        const query = this.store.query();
+
+        return this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: {
+                ...(query.q ? { q: query.q } : { q: null }),
+                page: query.page ?? 1,
+                take: query.take ?? 10,
+            },
+            queryParamsHandling: 'merge',
+        });
+    }
 }
 
 function parsePositiveNumber(value: string | null): number | undefined {
-  if (!value) {
-    return undefined;
-  }
+    if (!value) {
+        return undefined;
+    }
 
-  const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }

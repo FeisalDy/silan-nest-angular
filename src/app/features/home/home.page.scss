@@ -1,0 +1,61 @@
+.featured-carousel {
+    @apply border transition-all duration-[0.25s] ease-[ease] p-[1.15rem] rounded-2xl border-solid border-[rgba(93,64,55,0.14)];
+    background: linear-gradient(120deg, #fdfaf3, #f7efdf);
+}
+.featured-content {
+    @apply grid grid-cols-[148px_1fr] gap-4;
+}
+.featured-cover {
+    @apply w-[148px] h-[210px] object-cover shadow-[0_8px_22px_rgba(67,52,34,0.15)] rounded-[0.7rem];
+}
+.featured-kicker {
+    @apply text-xs tracking-[0.09em] uppercase text-[color:var(--silan-earth)] m-0;
+}
+.featured-synopsis {
+    font-family: Merriweather, Georgia, 'Times New Roman', serif;
+}
+.reader-toolbar {
+    @apply flex flex-wrap gap-2;
+}
+.featured-dots {
+    @apply flex gap-[0.35rem] mt-[0.8rem];
+}
+.featured-dot {
+    @apply w-[0.58rem] h-[0.58rem] rounded-[999px] border-0;
+    background: rgba(93, 64, 55, 0.3);
+}
+.featured-dot-active {
+    background: var(--silan-earth);
+}
+@media (max-width: 900px) {
+    .featured-content {
+        @apply grid-cols-[1fr];
+    }
+    .featured-cover {
+        @apply w-[130px] h-[186px];
+    }
+    .discovery-grid {
+        @apply grid-cols-[1fr];
+    }
+    .novel-detail-layout {
+        @apply grid-cols-[1fr];
+    }
+    .admin-grid {
+        @apply grid-cols-[1fr];
+    }
+    .toc-footer {
+        @apply flex-col items-start;
+    }
+    .browse-item-grid {
+        @apply grid-cols-[1fr];
+    }
+    .browse-cover {
+        @apply w-[104px] h-[150px];
+    }
+    .novel-hub-grid {
+        @apply grid-cols-[1fr];
+    }
+    .novel-cover {
+        @apply w-40 h-60;
+    }
+}
