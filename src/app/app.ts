@@ -6,10 +6,10 @@ import { SepiaNavbarComponent } from './shared/ui/navbar/sepia-navbar.component'
     selector: 'app-root',
     imports: [RouterOutlet, SepiaNavbarComponent],
     template: `
-        <app-sepia-navbar />
-        <section>
-            <router-outlet />
-        </section>
+        <!-- <app-sepia-navbar /> -->
+        <!-- <section> -->
+        <router-outlet />
+        <!-- </section> -->
     `,
     styleUrl: './app.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

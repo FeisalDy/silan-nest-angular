@@ -1,0 +1,25 @@
+<div class="blueTheme">
+    <app-admin-header [(isMenuOpened)]="isMenuOpened" />
+    <mat-sidenav-container class="layout">
+        <!-- <mat-sidenav
+            mode="side"
+            [opened]="isMenuOpened()"
+            [mode]="isDesktop() ? 'side' : 'over'"
+            [fixedInViewport]="!isDesktop()"
+            class="layout-sidebar"
+        > -->
+        <mat-sidenav
+            [opened]="isMenuOpened()"
+            (openedChange)="isMenuOpened.set($event)"
+            [mode]="isDesktop() ? 'side' : 'over'"
+            [fixedInViewport]="!isDesktop()"
+            class="layout-sidebar"
+        >
+            <app-admin-sidebar />
+        </mat-sidenav>
+
+        <mat-sidenav-content class="layout-content">
+            <router-outlet />
+        </mat-sidenav-content>
+    </mat-sidenav-container>
+</div>

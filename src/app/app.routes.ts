@@ -1,61 +1,72 @@
+import { AdminLayoutComponent } from './shared/ui/layouts/admin-layout/admin-layout.component';
 import { Routes } from '@angular/router';
 import { authSessionGuard } from './core/guards/auth-session.guard';
 import { roleGuard } from './core/guards/role.guard';
 import { AdminComponent } from '@/app/features/admin/admin.component';
+import { PublicLayoutComponent } from './shared/ui/layouts/public-layout/public-layout.component';
+import { NotFoundComponent } from './shared/ui/not-found/not-found.component';
 export const routes: Routes = [
     {
+        path: '404',
+        component: NotFoundComponent,
+    },
+    {
         path: '',
-        loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage),
+        component: PublicLayoutComponent,
+        children: [
+            {
+                path: '',
+                loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage),
+            },
+            {
+                path: 'browse',
+                loadComponent: () =>
+                    import('./features/novels/browse/browse.page').then((m) => m.BrowsePage),
+            },
+            {
+                path: 'novel/:id',
+                loadComponent: () =>
+                    import('./features/novels/novel-detail/novel-detail.page').then(
+                        (m) => m.NovelDetailPage,
+                    ),
+            },
+            {
+                path: 'novel/:novelId/chapter/:volumeNumber/:chapterNumber',
+                loadComponent: () =>
+                    import('./features/reader/chapter/chapter-reader.page').then(
+                        (m) => m.ChapterReaderPage,
+                    ),
+            },
+            {
+                path: 'novel/:novelId/chapter/:volumeNumber/:chapterNumber/:chapterSubNumber',
+                loadComponent: () =>
+                    import('./features/reader/chapter/chapter-reader.page').then(
+                        (m) => m.ChapterReaderPage,
+                    ),
+            },
+            {
+                path: 'login',
+                loadComponent: () =>
+                    import('./features/auth/login/login.page').then((m) => m.LoginPage),
+            },
+            {
+                path: 'profile',
+                canActivate: [authSessionGuard],
+                loadComponent: () =>
+                    import('./features/profile/profile.page').then((m) => m.ProfilePage),
+            },
+        ],
     },
-    {
-        path: 'browse',
-        loadComponent: () =>
-            import('./features/novels/browse/browse.page').then((m) => m.BrowsePage),
-    },
-    {
-        path: 'novel/:novelId/chapter/:volumeNumber/:chapterNumber',
-        loadComponent: () =>
-            import('./features/reader/chapter/chapter-reader.page').then(
-                (m) => m.ChapterReaderPage,
-            ),
-    },
-    {
-        path: 'novel/:novelId/chapter/:volumeNumber/:chapterNumber/:chapterSubNumber',
-        loadComponent: () =>
-            import('./features/reader/chapter/chapter-reader.page').then(
-                (m) => m.ChapterReaderPage,
-            ),
-    },
-    {
-        path: 'novel/:id',
-        loadComponent: () =>
-            import('./features/novels/novel-detail/novel-detail.page').then(
-                (m) => m.NovelDetailPage,
-            ),
-    },
-    {
-        path: 'login',
-        loadComponent: () => import('./features/auth/login/login.page').then((m) => m.LoginPage),
-    },
-    {
-        path: 'profile',
-        canActivate: [authSessionGuard],
-        loadComponent: () => import('./features/profile/profile.page').then((m) => m.ProfilePage),
-    },
-    // {
-    //     path: 'admin',
-    //     canActivate: [authSessionGuard, roleGuard],
-    //     data: { roles: ['ADMIN', 'EDITOR'] },
-    //     loadComponent: () =>
-    //         import('./features/admin/dashboard/admin-dashboard.page').then(
-    //             (m) => m.AdminDashboardPage,
-    //         ),
-    // },
     {
         path: 'admin',
         canActivate: [authSessionGuard, roleGuard],
-        component: AdminComponent,
+        component: AdminLayoutComponent,
         children: [
+            {
+                path: '',
+                redirectTo: 'dashboard',
+                pathMatch: 'full',
+            },
             {
                 path: 'dashboard',
                 loadComponent: () =>
@@ -63,10 +74,17 @@ export const routes: Routes = [
                         (m) => m.AdminDashboardPage,
                     ),
             },
+            {
+                path: 'novels',
+                loadComponent: () =>
+                    import('./features/admin/novel-management/novel-management.component').then(
+                        (m) => m.NovelManagementComponent,
+                    ),
+            },
         ],
     },
     {
         path: '**',
-        redirectTo: '',
+        redirectTo: '404',
     },
 ];

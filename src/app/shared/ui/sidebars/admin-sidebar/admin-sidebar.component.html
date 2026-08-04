@@ -1,0 +1,51 @@
+<mat-list class="sidebar">
+    <mat-tree [dataSource]="dataSource" [treeControl]="treeControl">
+        <!-- Leaf node -->
+        <mat-tree-node
+            *matTreeNodeDef="let node"
+            matTreeNodePadding
+            [routerLink]="node.route"
+            routerLinkActive="active"
+        >
+            <div class="mat-tree-item">
+                <div class="mat-tree-second-item">
+                    @if (node.icon) {
+                        <mat-icon>{{ node.icon }}</mat-icon>
+                    } @else {
+                        <div class="circle"></div>
+                    }
+
+                    <p>{{ node.name }}</p>
+                </div>
+            </div>
+        </mat-tree-node>
+
+        <!-- Parent node -->
+        <mat-tree-node
+            *matTreeNodeDef="let node; when: hasChild"
+            matTreeNodePadding
+            class="mat-node"
+        >
+            <div class="mat-tree-item" matTreeNodeToggle>
+                <div>
+                    <mat-icon>{{ node.icon }}</mat-icon>
+
+                    @if (node.badge) {
+                        <p [matBadge]="node.badge" [matBadgeColor]="node.badgeColor">
+                            {{ node.name }}
+                        </p>
+                    } @else {
+                        <p>{{ node.name }}</p>
+                    }
+                </div>
+
+                <mat-icon
+                    [class.rotateUp]="treeControl.isExpanded(node)"
+                    [class.rotateDown]="!treeControl.isExpanded(node)"
+                >
+                    keyboard_arrow_down
+                </mat-icon>
+            </div>
+        </mat-tree-node>
+    </mat-tree>
+</mat-list>

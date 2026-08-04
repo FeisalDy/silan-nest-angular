@@ -1,0 +1,16 @@
+<div class="list-container">
+    <app-table
+        [dataSource]="dataSource()"
+        [displayedColumns]="columns()"
+        (sort)="onSortTable($event)"
+    />
+</div>
+
+<ng-template #createdAtCell let-value="value">
+    <!-- {{ value | date: 'short' }} -->
+    {{ value }}
+</ng-template>
+
+<ng-template #updatedAtCell let-value="value">
+    {{ value }}
+</ng-template>
