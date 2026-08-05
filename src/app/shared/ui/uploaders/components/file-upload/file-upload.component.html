@@ -1,0 +1,27 @@
+<div class="file-upload-wrapper">
+    <app-file-dropzone
+        [label]="label()"
+        [accept]="accept()"
+        [multiple]="multiple()"
+        [maxSize]="maxSize()"
+        [disabled]="disabled()"
+        (filesSelected)="onFilesReceived($event)"
+    >
+    </app-file-dropzone>
+
+    @if (lastValidationError()) {
+        <div class="global-error" role="alert">
+            <mat-icon>error_outline</mat-icon>
+            <span>{{ lastValidationError()?.message }}</span>
+        </div>
+    }
+
+    <app-file-list
+        [files]="files()"
+        [disabled]="disabled()"
+        (retry)="retry.emit($event)"
+        (cancel)="cancel.emit($event)"
+        (remove)="remove.emit($event)"
+    >
+    </app-file-list>
+</div>

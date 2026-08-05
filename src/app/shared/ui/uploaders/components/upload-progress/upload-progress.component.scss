@@ -1,0 +1,24 @@
+.upload-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8125rem;
+    color: rgba(0, 0, 0, 0.6);
+
+    .percentage {
+      font-weight: 600;
+      color: rgba(0, 0, 0, 0.87);
+    }
+  }
+
+  mat-progress-bar {
+    border-radius: 4px;
+    height: 6px;
+  }
+}

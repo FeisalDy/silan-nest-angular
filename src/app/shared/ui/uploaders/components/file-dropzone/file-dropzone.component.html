@@ -1,0 +1,39 @@
+<div
+    appFileDropzone
+    class="dropzone-container"
+    tabindex="0"
+    role="button"
+    [attr.aria-label]="label()"
+    [disabled]="disabled()"
+    (filesDropped)="onFilesDropped($event)"
+    (click)="triggerFileInput()"
+    (keydown.enter)="triggerFileInput()"
+    (keydown.space)="triggerFileInput()"
+>
+    <mat-icon class="dropzone-icon">cloud_upload</mat-icon>
+    <div class="dropzone-label">{{ label() }}</div>
+
+    @if (hintText()) {
+        <div class="dropzone-hint">{{ hintText() }}</div>
+    }
+
+    <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        [disabled]="disabled()"
+        (click)="$event.stopPropagation(); triggerFileInput()"
+    >
+        Browse Files
+    </button>
+
+    <input
+        #fileInput
+        type="file"
+        class="hidden-input"
+        [accept]="accept()"
+        [multiple]="multiple()"
+        [disabled]="disabled()"
+        (change)="onFileSelected($event)"
+    />
+</div>

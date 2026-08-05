@@ -1,0 +1,11 @@
+<app-file-upload
+    label="Upload Novel"
+    accept=".epub,.zip"
+    [multiple]="true"
+    [maxSize]="104857600"
+    [disabled]="loading()"
+    [files]="uploads()"
+    (filesSelected)="onFilesSelected($event)"
+    (remove)="removeFile($event)"
+>
+</app-file-upload>

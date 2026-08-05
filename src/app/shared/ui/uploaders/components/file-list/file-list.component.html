@@ -1,0 +1,88 @@
+@if (files().length > 0) {
+    <div class="file-list" role="list" aria-label="Selected files">
+        @for (file of files(); track file.id) {
+            <div
+                class="file-item"
+                [class.status-error]="file.status === 'error'"
+                [class.status-completed]="file.status === 'completed'"
+                role="listitem"
+            >
+                <div
+                    class="file-icon"
+                    [class.success]="file.status === 'completed'"
+                    [class.error]="file.status === 'error'"
+                >
+                    @switch (file.status) {
+                        @case ('completed') {
+                            <mat-icon>check_circle</mat-icon>
+                        }
+                        @case ('error') {
+                            <mat-icon>error</mat-icon>
+                        }
+                        @default {
+                            <mat-icon>insert_drive_file</mat-icon>
+                        }
+                    }
+                </div>
+
+                <div class="file-details">
+                    <div class="file-header">
+                        <span class="file-name" [matTooltip]="file.name">{{ file.name }}</span>
+                        <span class="file-size">{{ formatBytes(file.size) }}</span>
+                    </div>
+
+                    @if (file.status === 'uploading' || file.status === 'queued') {
+                        <app-upload-progress
+                            [progress]="file.progress"
+                            [status]="file.status"
+                        ></app-upload-progress>
+                    }
+
+                    @if (file.status === 'error' && file.error) {
+                        <span class="error-message" role="alert">{{ file.error.message }}</span>
+                    }
+                </div>
+
+                <div class="file-actions">
+                    @if (file.status === 'error') {
+                        <button
+                            mat-icon-button
+                            type="button"
+                            color="primary"
+                            aria-label="Retry upload"
+                            matTooltip="Retry upload"
+                            [disabled]="disabled()"
+                            (click)="retry.emit(file.id)"
+                        >
+                            <mat-icon>refresh</mat-icon>
+                        </button>
+                    }
+
+                    @if (file.status === 'uploading') {
+                        <button
+                            mat-icon-button
+                            type="button"
+                            color="warn"
+                            aria-label="Cancel upload"
+                            matTooltip="Cancel upload"
+                            (click)="cancel.emit(file.id)"
+                        >
+                            <mat-icon>cancel</mat-icon>
+                        </button>
+                    }
+
+                    <button
+                        mat-icon-button
+                        type="button"
+                        aria-label="Remove file"
+                        matTooltip="Remove file"
+                        [disabled]="disabled() || file.status === 'uploading'"
+                        (click)="remove.emit(file.id)"
+                    >
+                        <mat-icon>close</mat-icon>
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+}

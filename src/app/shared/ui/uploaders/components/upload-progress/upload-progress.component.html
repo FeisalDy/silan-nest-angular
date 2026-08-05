@@ -1,0 +1,20 @@
+<div
+    class="upload-progress"
+    role="progressbar"
+    [attr.aria-valuenow]="percentage()"
+    aria-valuemin="0"
+    aria-valuemax="100"
+>
+    <div class="progress-info">
+        <span class="percentage">{{ percentage() }}%</span>
+        @if (detailsText()) {
+            <span class="metrics">{{ detailsText() }}</span>
+        }
+    </div>
+    <mat-progress-bar
+        [mode]="status() === 'queued' ? 'indeterminate' : 'determinate'"
+        [value]="percentage()"
+        [color]="status() === 'error' ? 'warn' : 'primary'"
+    >
+    </mat-progress-bar>
+</div>

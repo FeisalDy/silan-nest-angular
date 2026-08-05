@@ -28,7 +28,6 @@ export class NovelListComponent {
 
     initializeColumns(): void {
         this.columns.set([
-            { field: 'id', label: 'ID' },
             { field: 'title', label: 'Title' },
             { field: 'author.name', label: 'Author' },
             { field: 'createdAt', label: 'Created At', cellRef: this.createdAtCell },
