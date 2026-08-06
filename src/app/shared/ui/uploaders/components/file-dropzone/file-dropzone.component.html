@@ -11,7 +11,13 @@
     (keydown.space)="triggerFileInput()"
 >
     <mat-icon class="dropzone-icon">cloud_upload</mat-icon>
-    <div class="dropzone-label">{{ label() }}</div>
+    <div class="dropzone-label">
+        {{ label() }}
+
+        @if (required()) {
+            <span class="required-marker" aria-hidden="true">*</span>
+        }
+    </div>
 
     @if (hintText()) {
         <div class="dropzone-hint">{{ hintText() }}</div>

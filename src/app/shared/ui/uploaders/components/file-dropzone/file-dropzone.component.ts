@@ -20,6 +20,8 @@ import { FileValidatorUtility } from '../../services';
 export class FileDropzoneComponent {
     @ViewChild('fileInput') private fileInputRef!: ElementRef<HTMLInputElement>;
 
+    readonly required = input(false);
+
     /** Main action label */
     readonly label = input<string>('Drag and drop files here or click to browse');
 

@@ -1,56 +1,60 @@
 .dropzone-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 32px 16px;
-  border: 2px dashed rgba(0, 0, 0, 0.24);
-  border-radius: 8px;
-  background-color: #fafafa;
-  text-align: center;
-  cursor: pointer;
-  outline: none;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    border: 2px dashed rgba(0, 0, 0, 0.24);
+    border-radius: 8px;
+    background-color: #fafafa;
+    text-align: center;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 
-  &:hover:not(.dropzone-disabled),
-  &.dropzone-active {
-    border-color: #3f51b5;
-    background-color: rgba(63, 81, 181, 0.04);
-  }
+    &:hover:not(.dropzone-disabled),
+    &.dropzone-active {
+        border-color: #3f51b5;
+        background-color: rgba(63, 81, 181, 0.04);
+    }
 
-  &:focus-visible {
-    border-color: #3f51b5;
-    box-shadow: 0 0 0 2px rgba(63, 81, 181, 0.2);
-  }
+    &:focus-visible {
+        border-color: #3f51b5;
+        box-shadow: 0 0 0 2px rgba(63, 81, 181, 0.2);
+    }
 
-  &.dropzone-disabled {
-    cursor: not-allowed;
-    opacity: 0.6;
-    background-color: #f0f0f0;
-  }
+    &.dropzone-disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+        background-color: #f0f0f0;
+    }
 
-  .dropzone-icon {
-    font-size: 48px;
-    height: 48px;
-    width: 48px;
-    margin-bottom: 12px;
-    color: rgba(0, 0, 0, 0.54);
-}
+    .dropzone-icon {
+        font-size: 48px;
+        height: 48px;
+        width: 48px;
+        margin-bottom: 12px;
+        color: rgba(0, 0, 0, 0.54);
+    }
 
-  .dropzone-label {
-    font-size: 1rem;
-    font-weight: 500;
-    margin-bottom: 4px;
-    color: rgba(0, 0, 0, 0.87);
-  }
+    .dropzone-label {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.125rem;
+    }
 
-  .dropzone-hint {
-    font-size: 0.8125rem;
-    color: rgba(0, 0, 0, 0.54);
-    margin-bottom: 16px;
-  }
+    .required-marker {
+        color: var(--mat-sys-error);
+    }
 
-  .hidden-input {
-    display: none;
-  }
+    .dropzone-hint {
+        font-size: 0.8125rem;
+        color: rgba(0, 0, 0, 0.54);
+        margin-bottom: 16px;
+    }
+
+    .hidden-input {
+        display: none;
+    }
 }

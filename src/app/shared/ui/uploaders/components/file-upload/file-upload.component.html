@@ -1,5 +1,6 @@
 <div class="file-upload-wrapper">
     <app-file-dropzone
+        [required]="required()"
         [label]="label()"
         [accept]="accept()"
         [multiple]="multiple()"

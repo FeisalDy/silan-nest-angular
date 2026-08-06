@@ -1,5 +1,5 @@
-@use "app/styles/variables" as *;
-@use "app/styles/font" as *;
+@use "variables" as *;
+@use "font" as *;
 
 @mixin full-calendar {
   td.fc-day.fc-today {

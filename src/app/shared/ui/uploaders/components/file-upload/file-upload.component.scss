@@ -1,23 +1,23 @@
 .file-upload-wrapper {
-//   display: flex;
-  flex-direction: column;
-  width: 100%;
-  gap: 16px;
-
-  .global-error {
     display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
-    border-radius: 6px;
-    background-color: #fde8e8;
-    color: #c62828;
-    font-size: 0.875rem;
+    flex-direction: column;
+    width: 100%;
+    gap: .75rem;
 
-    mat-icon {
-      font-size: 20px;
-      height: 20px;
-      width: 20px;
+    .global-error {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .75rem 1rem;
+        border-radius: .25rem;
+        background-color: #fde8e8;
+        color: #c62828;
+        font-size: 0.875rem;
+
+        mat-icon {
+            font-size: 1.25rem;
+            height: 1.25rem;
+            width: 1.25rem;
+        }
     }
-  }
 }

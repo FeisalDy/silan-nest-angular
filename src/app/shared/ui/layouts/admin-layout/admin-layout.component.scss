@@ -1,4 +1,4 @@
-@use 'app/styles/variables' as *;
+@use 'variables' as *;
 
 .layout {
     width: 100%;
@@ -12,6 +12,7 @@
 }
 
 .layout-content {
+    scrollbar-gutter: stable;
     //   background-color: $background-color;
     margin-top: 64px;
     height: -webkit-fill-available;

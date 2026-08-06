@@ -1,6 +1,6 @@
-@use 'app/styles/font' as *;
-@use 'app/styles/variables' as *;
-@use 'app/styles/sidebar' as sidebar;
+@use 'font' as *;
+@use 'variables' as *;
+@use 'sidebar' as sidebar;
 
 .mat-mdc-list-base {
     border-bottom: 1px solid $gray-80;

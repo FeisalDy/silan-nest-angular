@@ -35,7 +35,7 @@
                             "src/styles.scss"
                         ],
                         "stylePreprocessorOptions": {
-                        "includePaths": ["src"]
+                        "includePaths": ["src/app/styles"]
                         },
                         "server": "src/main.server.ts",
                         "outputMode": "server",

@@ -11,6 +11,7 @@ import { FileListComponent } from '../file-list/file-list.component';
     styleUrl: './file-upload.component.scss',
 })
 export class FileUploadComponent {
+    readonly required = input(false);
     readonly label = input<string>('Drag and drop files here or click to browse');
 
     /** Allowed MIME types / file extensions (e.g., ".epub,.zip") */

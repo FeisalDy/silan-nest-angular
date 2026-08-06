@@ -1,11 +1,135 @@
-<app-file-upload
-    label="Upload Novel"
-    accept=".epub,.zip"
-    [multiple]="true"
-    [maxSize]="104857600"
-    [disabled]="loading()"
-    [files]="uploads()"
-    (filesSelected)="onFilesSelected($event)"
-    (remove)="removeFile($event)"
->
-</app-file-upload>
+<div class="split-layout">
+    <main class="form-pane">
+        <header class="pane-header">
+            <h1>Novel Metadata & Chapters</h1>
+        </header>
+
+        <form [formGroup]="novelForm" class="space-y-6">
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Parser / Format ID</mat-label>
+
+                <mat-select formControlName="formatId">
+                    <mat-option [value]="null"> Auto Detect </mat-option>
+
+                    @for (format of formats(); track format) {
+                        <mat-option [value]="format">
+                            {{ format }}
+                        </mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <app-file-upload
+                [required]="true"
+                accept=".txt"
+                label="Upload Chapter EPUB / Text"
+                [files]="uploads()"
+                (filesSelected)="onFilesSelected($event)"
+                (remove)="removeFile()"
+            />
+        </form>
+
+        <div class="actions-toolbar">
+            @if (previewCompleted()) {
+                <button
+                    mat-stroked-button
+                    type="button"
+                    (click)="preview()"
+                    [disabled]="!novelForm.value.file || loadingPreview() || isSubmitting()"
+                >
+                    <span class="btn-content">
+                        <mat-icon class="icon-success">check_circle</mat-icon>
+                        <span>Re-preview</span>
+                    </span>
+                </button>
+            } @else {
+                <button
+                    mat-flat-button
+                    color="primary"
+                    type="button"
+                    (click)="preview()"
+                    [disabled]="!novelForm.value.file || loadingPreview() || isSubmitting()"
+                    [matTooltip]="!novelForm.value.file ? 'Select a file first' : ''"
+                >
+                    <span class="btn-content">
+                        @if (loadingPreview()) {
+                            <mat-spinner diameter="18" class="button-spinner" />
+                            <span>Parsing Chapters...</span>
+                        } @else {
+                            <mat-icon>visibility</mat-icon>
+                            <span>Preview Chapters</span>
+                        }
+                    </span>
+                </button>
+            }
+
+            <!-- Step 2: Final Import Action -->
+            <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                (click)="submit()"
+                [disabled]="!previewCompleted() || isSubmitting() || loadingPreview()"
+                [matTooltip]="!previewCompleted() ? 'Generate a preview before importing' : ''"
+            >
+                <span class="btn-content">
+                    @if (isSubmitting()) {
+                        <mat-spinner diameter="18" class="button-spinner" />
+                        <span>Importing...</span>
+                    } @else {
+                        <mat-icon>publish</mat-icon>
+                        <span>Import Novel</span>
+                    }
+                </span>
+            </button>
+        </div>
+    </main>
+
+    <aside class="preview-pane">
+        <div class="preview-sticky-wrapper">
+            <div class="preview-header">
+                <h2>Content Preview</h2>
+                <span class="chapter-badge">
+                    {{ chapters().length }} {{ chapters().length === 1 ? 'Chapter' : 'Chapters' }}
+                </span>
+            </div>
+
+            <div class="chapters-scroll-container">
+                <mat-accordion multi="false">
+                    @for (chapter of chapters(); track $index; let i = $index) {
+                        <mat-expansion-panel class="chapter-card">
+                            <mat-expansion-panel-header>
+                                <mat-panel-title>
+                                    <div class="chapter-heading">
+                                        <span class="chapter-label">{{
+                                            formatChapterNumber(chapter)
+                                        }}</span>
+                                        <span class="chapter-title">{{
+                                            chapter.title || 'Untitled Chapter'
+                                        }}</span>
+                                    </div>
+                                </mat-panel-title>
+                                <mat-panel-description>
+                                    {{ getWordCount(chapter.content) | number }} words
+                                </mat-panel-description>
+                            </mat-expansion-panel-header>
+
+                            <div class="chapter-body">
+                                <p>{{ chapter.content }}</p>
+                            </div>
+                        </mat-expansion-panel>
+                    } @empty {
+                        <div class="empty-preview">
+                            <mat-icon class="empty-icon">menu_book</mat-icon>
+                            <p class="empty-title">No chapters loaded</p>
+                            <p class="empty-subtitle">
+                                Upload an EPUB or TXT file and hit "Preview Chapters" to inspect
+                                contents.
+                            </p>
+                        </div>
+                    }
+                </mat-accordion>
+            </div>
+        </div>
+    </aside>
+</div>

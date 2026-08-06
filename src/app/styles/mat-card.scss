@@ -1,5 +1,5 @@
-@use "app/styles/variables" as *;
-@use "app/styles/font" as *;
+@use "variables" as *;
+@use "font" as *;
 
 $card-font-color: $dark-grey;
 $card-title-font-color: $grey;

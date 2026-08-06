@@ -1,5 +1,5 @@
-@use "app/styles/variables" as *;
-@use "app/styles/font" as *;
+@use "variables" as *;
+@use "font" as *;
 
 @mixin mat-select {
   .mat-mdc-select {

@@ -1,3 +1,209 @@
-:host {
-  display: block;
+@use 'variables' as *;
+
+.split-layout {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 2rem;
+
+    .form-pane {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+
+        .pane-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .full-width {
+            width: 100%;
+        }
+
+        .actions-toolbar {
+            display: flex;
+            gap: .75rem;
+            align-items: center;
+
+            button {
+                min-height: 40px;
+                transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+                .btn-content {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: .5rem;
+                }
+
+                .button-spinner {
+                    display: inline-block;
+                }
+
+                .icon-success {
+                    color: var(--mat-sys-primary, #1976d2);
+                }
+            }
+        }
+    }
+
+    .preview-pane {
+        border-left: 1px solid var(--mat-sys-outline-variant, rgba(0, 0, 0, 0.12));
+        padding-left: 2rem;
+
+        .preview-sticky-wrapper {
+            display: flex;
+            flex-direction: column;
+
+            .preview-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 1rem;
+
+                h2 {
+                    margin: 0;
+                    font-size: 1.125rem;
+                    font-weight: 600;
+                }
+
+                .chapter-badge {
+                    font-size: 0.75rem;
+                    font-weight: 500;
+                    padding: 0.25rem .75rem;
+                    border-radius: .75rem;
+                    background-color: var(--mat-sys-surface-container-high, rgba(0, 0, 0, 0.05));
+                    color: var(--mat-sys-on-surface-variant, rgba(0, 0, 0, 0.7));
+                }
+            }
+
+            .chapters-scroll-container {
+                flex: 1;
+                overflow-y: auto;
+
+                .chapter-card {
+                    margin-bottom: .5rem;
+                    border-radius: .5rem;
+                    background-color: var(--mat-sys-surface-container-low, #fafafa);
+                    border: 1px solid var(--mat-sys-outline-variant, rgba(0, 0, 0, 0.06));
+
+
+                    ::ng-deep .mat-expansion-panel-header {
+                        height: auto !important;
+                        padding: 1rem 1.5rem;
+                    }
+
+                    mat-panel-title {
+                        flex: 1 1 auto;
+                        min-width: 0;
+                    }
+
+                    .chapter-heading {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 2px;
+                        min-width: 0;
+
+                        .chapter-label {
+                            font-size: 0.75rem;
+                            font-weight: 600;
+                            color: var(--mat-sys-on-surface-variant, rgba(0, 0, 0, 0.54));
+                            white-space: nowrap; // never break "Vol. 1, Chapter 2:" mid-phrase
+                        }
+
+                        .chapter-title {
+                            font-size: 0.95rem;
+                            font-weight: 600;
+                            color: var(--mat-sys-on-surface, rgba(0, 0, 0, 0.87));
+                            white-space: normal; // title itself is free to wrap across lines
+                            overflow-wrap: break-word;
+                        }
+                    }
+
+                    mat-panel-description {
+                        flex: 0 0 auto;
+                        justify-content: flex-end;
+                        font-size: 0.8rem;
+                        margin-left: 12px;
+                    }
+
+                    .chapter-body {
+                        max-height: 350px;
+                        overflow-y: auto;
+                        line-height: 1.6;
+                        color: var(--mat-sys-on-surface, rgba(0, 0, 0, 0.87));
+                        font-size: 0.875rem;
+                        padding-top: 8px;
+                        white-space: pre-wrap;
+                    }
+                }
+
+                // On narrow screens, stack the word count under the title instead of squeezing it beside it
+                @media (max-width: 480px) {
+                    .chapter-card {
+                        ::ng-deep .mat-expansion-panel-header {
+                            flex-wrap: wrap;
+                        }
+
+                        mat-panel-description {
+                            flex-basis: 100%;
+                            justify-content: flex-start;
+                            margin-left: 0;
+                            margin-top: 4px;
+                        }
+                    }
+                }
+
+                .empty-preview {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 48px 24px;
+                    border: 2px dashed var(--mat-sys-outline-variant, rgba(0, 0, 0, 0.12));
+                    border-radius: 12px;
+                    color: var(--mat-sys-on-surface-variant, rgba(0, 0, 0, 0.54));
+                    text-align: center;
+
+                    .empty-icon {
+                        font-size: 40px;
+                        height: 40px;
+                        width: 40px;
+                        margin-bottom: 12px;
+                        opacity: 0.5;
+                    }
+
+                    .empty-title {
+                        margin: 0 0 4px 0;
+                        font-weight: 600;
+                        font-size: 0.95rem;
+                    }
+
+                    .empty-subtitle {
+                        margin: 0;
+                        font-size: 0.825rem;
+                        max-width: 260px;
+                        opacity: 0.8;
+                    }
+                }
+            }
+        }
+    }
+}
+
+@media (max-width: 960px) {
+    .split-layout {
+        grid-template-columns: 1fr;
+
+        .preview-pane {
+            border-left: none;
+            border-top: 1px solid var(--mat-sys-outline-variant, rgba(0, 0, 0, 0.12));
+            padding-left: 0;
+            padding-top: 24px;
+
+            .preview-sticky-wrapper {
+                position: static;
+                max-height: none;
+            }
+        }
+    }
 }

@@ -1,6 +1,6 @@
 @use "sass:map";
 @use "@angular/material" as mat;
-@use "app/styles/variables" as *;
+@use "variables" as *;
 @use "palettes" as *;
 @use "header" as *;
 @use "mat-card" as *;
