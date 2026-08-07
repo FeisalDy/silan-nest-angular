@@ -84,8 +84,8 @@ export const routes: Routes = [
             {
                 path: 'novels/import',
                 loadComponent: () =>
-                    import('./features/admin/novel-management/upload-novel/upload-novel.component').then(
-                        (m) => m.UploadNovelComponent,
+                    import('./features/admin/novel-management/novel-import/novel-import.component').then(
+                        (m) => m.NovelImportComponent,
                     ),
             },
         ],

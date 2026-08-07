@@ -37,7 +37,7 @@ export type JobListResponse = {
 };
 
 export type ImportNovelRequest = { file: File; formatId?: string; chapterLimit?: number };
-export type ImportNovelResponse = {};
+export type ImportNovelResponse = { status: JobStatus; jobId: string };
 export type PreviewImportNovelRequest = ImportNovelRequest;
 export type PreviewImportNovelResponse = {
     parsedNovel: {

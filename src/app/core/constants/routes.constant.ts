@@ -7,6 +7,7 @@ export enum routes {
     //Admin Route
     ADMIN_DASHBOARD = '/admin/dashboard',
     ADMIN_NOVELS = '/admin/novels',
+    ADMIN_NOVELS_IMPORT = '/admin/novels/import',
     ADMIN_AUTHORS = '/admin/authors',
     ADMIN_GENRES = '/admin/genres',
     ADMIN_TAGS = '/admin/tags',

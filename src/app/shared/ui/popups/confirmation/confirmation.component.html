@@ -1,0 +1,22 @@
+<h3 mat-dialog-title class="title">{{ title() }}</h3>
+
+<mat-dialog-content>
+    <p class="text">
+        {{ dialogText() }}
+    </p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <button class="button" color="primary" mat-stroked-button [mat-dialog-close]="false">
+        {{ cancelButtonText() }}
+    </button>
+    <button
+        class="button"
+        color="primary"
+        mat-raised-button
+        [mat-dialog-close]="true"
+        cdkFocusInitial
+    >
+        {{ submitButtonText() }}
+    </button>
+</mat-dialog-actions>

@@ -1,17 +1,19 @@
+<app-breadcrumb [path]="routes.ADMIN_NOVELS_IMPORT"></app-breadcrumb>
+
 <div class="split-layout">
     <main class="form-pane">
         <header class="pane-header">
             <h1>Novel Metadata & Chapters</h1>
         </header>
 
-        <form [formGroup]="novelForm" class="space-y-6">
+        <form [formGroup]="novelForm" class="space-y-6" (ngSubmit)="onSubmit()">
             <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Parser / Format ID</mat-label>
 
                 <mat-select formControlName="formatId">
                     <mat-option [value]="null"> Auto Detect </mat-option>
 
-                    @for (format of formats(); track format) {
+                    @for (format of store.formats(); track format) {
                         <mat-option [value]="format">
                             {{ format }}
                         </mat-option>
@@ -27,62 +29,68 @@
                 (filesSelected)="onFilesSelected($event)"
                 (remove)="removeFile()"
             />
-        </form>
 
-        <div class="actions-toolbar">
-            @if (previewCompleted()) {
-                <button
-                    mat-stroked-button
-                    type="button"
-                    (click)="preview()"
-                    [disabled]="!novelForm.value.file || loadingPreview() || isSubmitting()"
-                >
-                    <span class="btn-content">
-                        <mat-icon class="icon-success">check_circle</mat-icon>
-                        <span>Re-preview</span>
-                    </span>
-                </button>
-            } @else {
+            <div class="actions-toolbar">
+                @if (store.previewCompleted()) {
+                    <button
+                        mat-stroked-button
+                        type="button"
+                        (click)="preview()"
+                        [disabled]="
+                            !novelForm.value.file || store.loadingPreview() || store.isSubmitting()
+                        "
+                    >
+                        <span class="btn-content">
+                            <mat-icon class="icon-success">check_circle</mat-icon>
+                            <span>Re-preview</span>
+                        </span>
+                    </button>
+                } @else {
+                    <button
+                        mat-flat-button
+                        color="primary"
+                        type="button"
+                        (click)="preview()"
+                        [disabled]="
+                            !novelForm.value.file || store.loadingPreview() || store.isSubmitting()
+                        "
+                        [matTooltip]="!novelForm.value.file ? 'Select a file first' : ''"
+                    >
+                        <span class="btn-content">
+                            @if (store.loadingPreview()) {
+                                <mat-spinner diameter="18" class="button-spinner" />
+                                <span>Parsing Chapters...</span>
+                            } @else {
+                                <mat-icon>visibility</mat-icon>
+                                <span>Preview Chapters</span>
+                            }
+                        </span>
+                    </button>
+                }
+
                 <button
                     mat-flat-button
                     color="primary"
-                    type="button"
-                    (click)="preview()"
-                    [disabled]="!novelForm.value.file || loadingPreview() || isSubmitting()"
-                    [matTooltip]="!novelForm.value.file ? 'Select a file first' : ''"
+                    type="submit"
+                    [disabled]="
+                        !store.previewCompleted() || store.isSubmitting() || store.loadingPreview()
+                    "
+                    [matTooltip]="
+                        !store.previewCompleted() ? 'Generate a preview before importing' : ''
+                    "
                 >
                     <span class="btn-content">
-                        @if (loadingPreview()) {
+                        @if (store.isSubmitting()) {
                             <mat-spinner diameter="18" class="button-spinner" />
-                            <span>Parsing Chapters...</span>
+                            <span>Importing...</span>
                         } @else {
-                            <mat-icon>visibility</mat-icon>
-                            <span>Preview Chapters</span>
+                            <mat-icon>publish</mat-icon>
+                            <span>Import Novel</span>
                         }
                     </span>
                 </button>
-            }
-
-            <!-- Step 2: Final Import Action -->
-            <button
-                mat-flat-button
-                color="primary"
-                type="button"
-                (click)="submit()"
-                [disabled]="!previewCompleted() || isSubmitting() || loadingPreview()"
-                [matTooltip]="!previewCompleted() ? 'Generate a preview before importing' : ''"
-            >
-                <span class="btn-content">
-                    @if (isSubmitting()) {
-                        <mat-spinner diameter="18" class="button-spinner" />
-                        <span>Importing...</span>
-                    } @else {
-                        <mat-icon>publish</mat-icon>
-                        <span>Import Novel</span>
-                    }
-                </span>
-            </button>
-        </div>
+            </div>
+        </form>
     </main>
 
     <aside class="preview-pane">
@@ -90,13 +98,14 @@
             <div class="preview-header">
                 <h2>Content Preview</h2>
                 <span class="chapter-badge">
-                    {{ chapters().length }} {{ chapters().length === 1 ? 'Chapter' : 'Chapters' }}
+                    {{ store.chapters().length }}
+                    {{ store.chapters().length === 1 ? 'Chapter' : 'Chapters' }}
                 </span>
             </div>
 
             <div class="chapters-scroll-container">
                 <mat-accordion multi="false">
-                    @for (chapter of chapters(); track $index; let i = $index) {
+                    @for (chapter of store.chapters(); track $index; let i = $index) {
                         <mat-expansion-panel class="chapter-card">
                             <mat-expansion-panel-header>
                                 <mat-panel-title>

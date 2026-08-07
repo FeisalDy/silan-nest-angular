@@ -1,0 +1,14 @@
+<!-- breadcrumb.component.html - Using the breadcrumbs array directly -->
+<app-breadcrumb-hybrid aria-label="Breadcrumbs with links">
+    @for (crumb of breadcrumbs(); track crumb.route) {
+        @if (!crumb.isLast) {
+            <a matButton *ngmDevBlockUiBreadcrumbItem [routerLink]="crumb.route">
+                {{ crumb.label }}
+            </a>
+        } @else {
+            <a matButton *ngmDevBlockUiBreadcrumbItem [routerLink]="crumb.route" class="active">
+                {{ crumb.label }}
+            </a>
+        }
+    }
+</app-breadcrumb-hybrid>

@@ -1,51 +1,53 @@
+import { DecimalPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
+
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
-import { ChapterPreviewDto } from '@/app/core/api/models/jobs.model';
 import { JobsApiService } from '@/app/core/api/services/jobs-api.service';
 import { UploadFile } from '@/app/shared/ui/uploaders';
 import { FileUploadComponent } from '@/app/shared/ui/uploaders/components/file-upload/file-upload.component';
-import { DecimalPipe } from '@angular/common';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { MatSelectModule } from '@angular/material/select';
-import { finalize } from 'rxjs/operators';
+import { ConfirmationComponent } from '@/app/shared/ui/popups/confirmation/confirmation.component';
 
+import { NovelImportStore } from './novel-import.store';
+import { BreadcrumbComponent } from '@/app/shared/ui/breadcrumb/breadcrumb.component';
+import { routes } from '@/app/core/constants/routes.constant';
 @Component({
-    selector: 'app-upload-novel',
+    selector: 'app-novel-import',
     standalone: true,
     imports: [
+        DecimalPipe,
         FileUploadComponent,
         ReactiveFormsModule,
-        MatFormFieldModule,
+        MatButtonModule,
         MatExpansionModule,
+        MatFormFieldModule,
         MatIconModule,
         MatInputModule,
-        MatButtonModule,
         MatProgressSpinnerModule,
-        MatTooltipModule,
-        DecimalPipe,
         MatSelectModule,
+        MatTooltipModule,
+        BreadcrumbComponent,
     ],
-    templateUrl: './upload-novel.component.html',
-    styleUrl: './upload-novel.component.scss',
+    providers: [NovelImportStore],
+    templateUrl: './novel-import.component.html',
+    styleUrl: './novel-import.component.scss',
 })
-export class UploadNovelComponent {
-    private readonly jobApiService = inject(JobsApiService);
+export class NovelImportComponent {
+    routes = routes;
+    readonly store = inject(NovelImportStore);
+    private readonly dialog = inject(MatDialog);
 
-    readonly loadingPreview = signal(false);
-    readonly previewCompleted = signal(false);
-    readonly isSubmitting = signal(false);
-
-    formats = toSignal(this.jobApiService.getFormatIds(), { initialValue: [] });
     readonly uploads = signal<UploadFile[]>([]);
-    readonly chapters = signal<ChapterPreviewDto[]>([]);
 
     readonly novelForm = new FormGroup({
         file: new FormControl<File | null>(null),
@@ -54,11 +56,16 @@ export class UploadNovelComponent {
 
     onFilesSelected(files: File[]): void {
         const file = files[0];
-        if (!file) return;
 
-        this.novelForm.patchValue({ file });
-        this.previewCompleted.set(false);
-        this.chapters.set([]);
+        if (!file) {
+            return;
+        }
+
+        this.novelForm.patchValue({
+            file,
+        });
+
+        this.store.resetPreview();
 
         this.uploads.set([
             {
@@ -74,51 +81,63 @@ export class UploadNovelComponent {
 
     removeFile(): void {
         this.uploads.set([]);
-        this.novelForm.patchValue({ file: null });
-        this.chapters.set([]);
-        this.previewCompleted.set(false);
-    }
 
-    getFormatIds() {
-        return this.jobApiService.getFormatIds();
+        this.novelForm.patchValue({
+            file: null,
+        });
+
+        this.store.resetPreview();
     }
 
     preview(): void {
-        const file = this.novelForm.value.file;
-        if (!file) return;
+        const file = this.novelForm.controls.file.value;
 
-        this.loadingPreview.set(true);
+        if (!file) {
+            return;
+        }
 
-        this.jobApiService
-            .previewImportNovel({
-                file,
-                formatId: this.novelForm.value.formatId ?? undefined,
-            })
-            .pipe(finalize(() => this.loadingPreview.set(false)))
-            .subscribe({
-                next: (res) => {
-                    this.chapters.set(res.parsedNovel.chapters);
-                    this.previewCompleted.set(true);
-                },
-                error: () => {
-                    this.previewCompleted.set(false);
-                },
-            });
+        const formatId = this.novelForm.controls.formatId.value;
+
+        this.store.preview(file, formatId);
     }
 
-    submit(): void {
-        if (!this.previewCompleted() || this.isSubmitting()) return;
+    onSubmit(): void {
+        if (!this.store.canSubmit()) {
+            return;
+        }
 
-        this.isSubmitting.set(true);
-        // Execute import API call here...
+        const file = this.novelForm.controls.file.value;
+
+        if (!file) {
+            return;
+        }
+
+        const formatId = this.novelForm.controls.formatId.value;
+
+        const dialogRef = this.dialog.open(ConfirmationComponent);
+
+        dialogRef.afterClosed().subscribe((confirmed: boolean) => {
+            if (!confirmed) {
+                return;
+            }
+
+            this.store.submit(file, formatId);
+        });
     }
 
     getWordCount(content: string): number {
-        if (!content) return 0;
+        if (!content) {
+            return 0;
+        }
+
         return content.trim().split(/\s+/).filter(Boolean).length;
     }
 
-    formatChapterNumber(chapter: ChapterPreviewDto): string {
+    formatChapterNumber(chapter: {
+        volumeNumber?: number | null;
+        chapterNumber: number;
+        chapterSubNumber?: number | null;
+    }): string {
         const parts: string[] = [];
 
         if (chapter.volumeNumber) {
@@ -126,9 +145,11 @@ export class UploadNovelComponent {
         }
 
         let chapterLabel = `Chapter ${chapter.chapterNumber}`;
+
         if (chapter.chapterSubNumber) {
             chapterLabel += `.${chapter.chapterSubNumber}`;
         }
+
         parts.push(chapterLabel);
 
         return parts.join(', ');
