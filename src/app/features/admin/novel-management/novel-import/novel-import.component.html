@@ -7,7 +7,7 @@
         </header>
 
         <form [formGroup]="novelForm" class="space-y-6" (ngSubmit)="onSubmit()">
-            <mat-form-field appearance="outline" class="full-width">
+            <mat-form-field appearance="outline" class="w-full">
                 <mat-label>Parser / Format ID</mat-label>
 
                 <mat-select formControlName="formatId">
@@ -28,18 +28,12 @@
                 [files]="uploads()"
                 (filesSelected)="onFilesSelected($event)"
                 (remove)="removeFile()"
+                [invalid]="fileFieldInvalid()"
             />
 
             <div class="actions-toolbar">
                 @if (store.previewCompleted()) {
-                    <button
-                        mat-stroked-button
-                        type="button"
-                        (click)="preview()"
-                        [disabled]="
-                            !novelForm.value.file || store.loadingPreview() || store.isSubmitting()
-                        "
-                    >
+                    <button mat-stroked-button #previewBtn type="button" (click)="preview()">
                         <span class="btn-content">
                             <mat-icon class="icon-success">check_circle</mat-icon>
                             <span>Re-preview</span>
@@ -47,14 +41,11 @@
                     </button>
                 } @else {
                     <button
+                        #previewBtn
                         mat-flat-button
                         color="primary"
                         type="button"
                         (click)="preview()"
-                        [disabled]="
-                            !novelForm.value.file || store.loadingPreview() || store.isSubmitting()
-                        "
-                        [matTooltip]="!novelForm.value.file ? 'Select a file first' : ''"
                     >
                         <span class="btn-content">
                             @if (store.loadingPreview()) {
@@ -68,17 +59,7 @@
                     </button>
                 }
 
-                <button
-                    mat-flat-button
-                    color="primary"
-                    type="submit"
-                    [disabled]="
-                        !store.previewCompleted() || store.isSubmitting() || store.loadingPreview()
-                    "
-                    [matTooltip]="
-                        !store.previewCompleted() ? 'Generate a preview before importing' : ''
-                    "
-                >
+                <button mat-flat-button color="primary" type="submit">
                     <span class="btn-content">
                         @if (store.isSubmitting()) {
                             <mat-spinner diameter="18" class="button-spinner" />
@@ -90,6 +71,9 @@
                     </span>
                 </button>
             </div>
+            @if (previewRequiredHint()) {
+                <p class="field-hint">Generate a preview above before importing.</p>
+            }
         </form>
     </main>
 

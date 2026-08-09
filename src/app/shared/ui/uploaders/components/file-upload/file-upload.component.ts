@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    input,
+    output,
+    signal,
+    viewChild,
+} from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { UploadError, UploadFile } from '../../models';
 import { FileValidatorUtility } from '../../services';
@@ -11,7 +18,9 @@ import { FileListComponent } from '../file-list/file-list.component';
     styleUrl: './file-upload.component.scss',
 })
 export class FileUploadComponent {
+    private readonly dropzone = viewChild(FileDropzoneComponent);
     readonly required = input(false);
+    readonly invalid = input(false);
     readonly label = input<string>('Drag and drop files here or click to browse');
 
     /** Allowed MIME types / file extensions (e.g., ".epub,.zip") */
@@ -72,5 +81,9 @@ export class FileUploadComponent {
         if (validationResult.validFiles.length > 0) {
             this.filesSelected.emit(validationResult.validFiles);
         }
+    }
+
+    focus(): void {
+        this.dropzone()?.focus();
     }
 }

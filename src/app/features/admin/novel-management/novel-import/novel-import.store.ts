@@ -24,11 +24,14 @@ export class NovelImportStore {
     private readonly _jobId = signal<string | null>(null);
     readonly jobId = this._jobId.asReadonly();
 
-    private readonly _previewError = signal<string | null>(null);
-    readonly previewError = this._previewError.asReadonly();
+    private readonly _previewErrorMessage = signal<string | null>(null);
+    readonly previewErrorMessage = this._previewErrorMessage.asReadonly();
 
-    private readonly _submitError = signal<string | null>(null);
-    readonly submitError = this._submitError.asReadonly();
+    private readonly _submitErrorMessage = signal<string | null>(null);
+    readonly submitErrorMessage = this._submitErrorMessage.asReadonly();
+
+    private readonly _isSubmitSuccess = signal<boolean | null>(null);
+    readonly isSubmitSuccess = this._isSubmitSuccess.asReadonly();
 
     readonly formats = toSignal(this.jobsApiService.getFormatIds(), {
         initialValue: [],
@@ -45,7 +48,7 @@ export class NovelImportStore {
             return;
         }
 
-        this._previewError.set(null);
+        this._previewErrorMessage.set(null);
         this._loadingPreview.set(true);
         this._previewCompleted.set(false);
         this._chapters.set([]);
@@ -62,26 +65,26 @@ export class NovelImportStore {
             )
             .subscribe({
                 next: (response) => {
-                    this._previewError.set(null);
+                    this._previewErrorMessage.set(null);
                     this._chapters.set(response.parsedNovel.chapters);
                     this._previewCompleted.set(true);
                 },
                 error: (error) => {
                     this._previewCompleted.set(false);
                     this._chapters.set([]);
-                    this._previewError.set(this.getErrorMessage(error, 'preview'));
+                    this._previewErrorMessage.set(this.getErrorMessage(error, 'preview'));
                 },
             });
     }
 
-    submit(file: File, formatId?: string | null): void {
+    submit(file: File, formatId?: string | null) {
         if (!this.canSubmit()) {
             return;
         }
 
-        // Clear previous errors
-        this._submitError.set(null);
+        this._submitErrorMessage.set(null);
         this._isSubmitting.set(true);
+        this._jobId.set(null);
 
         this.jobsApiService
             .importNovel({
@@ -96,10 +99,13 @@ export class NovelImportStore {
             .subscribe({
                 next: (response) => {
                     this._jobId.set(response.jobId);
-                    this._submitError.set(null);
+                    this._submitErrorMessage.set(null);
+                    this._isSubmitSuccess.set(true);
+                    this.resetPreview();
                 },
                 error: (err) => {
-                    this._submitError.set(this.getErrorMessage(err, 'submit'));
+                    this._submitErrorMessage.set(this.getErrorMessage(err, 'submit'));
+                    this._isSubmitSuccess.set(false);
                 },
             });
     }
@@ -107,7 +113,7 @@ export class NovelImportStore {
     resetPreview(): void {
         this._previewCompleted.set(false);
         this._chapters.set([]);
-        this._previewError.set(null);
+        this._previewErrorMessage.set(null);
     }
 
     reset(): void {
@@ -115,8 +121,8 @@ export class NovelImportStore {
         this._previewCompleted.set(false);
         this._isSubmitting.set(false);
         this._chapters.set([]);
-        this._previewError.set(null);
-        this._submitError.set(null);
+        this._previewErrorMessage.set(null);
+        this._submitErrorMessage.set(null);
         this._jobId.set(null);
     }
 

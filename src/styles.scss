@@ -62,20 +62,17 @@ body {
     line-height: 1.45;
 }
 
-:focus-visible {
+:focus {
     outline: 2px solid color-mix(in srgb, var(--silan-earth) 75%, #ffffff);
     outline-offset: 2px;
 }
+
 
 .page-shell {
     max-width: 1120px;
     margin: 0 auto;
     padding: 1.5rem 1.25rem 2.5rem;
 }
-
-/*.app-content-shell {*/
-/*  padding-top: 1rem;*/
-/*}*/
 
 .app-navbar {
     position: sticky;

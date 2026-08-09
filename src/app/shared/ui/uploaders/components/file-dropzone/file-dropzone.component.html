@@ -1,6 +1,10 @@
 <div
     appFileDropzone
+    #trigger
     class="dropzone-container"
+    [class.dropzone-force-focus]="forceFocusRing()"
+    [class.dropzone-invalid]="invalid()"
+    [attr.aria-invalid]="invalid()"
     tabindex="0"
     role="button"
     [attr.aria-label]="label()"
@@ -9,6 +13,7 @@
     (click)="triggerFileInput()"
     (keydown.enter)="triggerFileInput()"
     (keydown.space)="triggerFileInput()"
+    (blur)="onBlur()"
 >
     <mat-icon class="dropzone-icon">cloud_upload</mat-icon>
     <div class="dropzone-label">

@@ -6,6 +6,8 @@ import {
     computed,
     input,
     output,
+    signal,
+    viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -18,9 +20,12 @@ import { FileValidatorUtility } from '../../services';
     styleUrl: './file-dropzone.component.scss',
 })
 export class FileDropzoneComponent {
-    @ViewChild('fileInput') private fileInputRef!: ElementRef<HTMLInputElement>;
+    private readonly fileInputRef = viewChild<ElementRef<HTMLInputElement>>('fileInput');
+    private readonly triggerEl = viewChild<ElementRef<HTMLElement>>('trigger');
 
+    readonly forceFocusRing = signal(false);
     readonly required = input(false);
+    readonly invalid = input(false);
 
     /** Main action label */
     readonly label = input<string>('Drag and drop files here or click to browse');
@@ -54,7 +59,7 @@ export class FileDropzoneComponent {
 
     triggerFileInput(): void {
         if (this.disabled()) return;
-        this.fileInputRef?.nativeElement.click();
+        this.fileInputRef()?.nativeElement.click();
     }
 
     onFileSelected(event: Event): void {
@@ -70,5 +75,18 @@ export class FileDropzoneComponent {
         if (files.length > 0) {
             this.filesSelected.emit(files);
         }
+    }
+
+    focus(): void {
+        const el = this.triggerEl()?.nativeElement;
+        if (!el) return;
+
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.focus({ preventScroll: true }); // avoid double-scroll jump
+        this.forceFocusRing.set(true);
+    }
+
+    onBlur(): void {
+        this.forceFocusRing.set(false);
     }
 }
