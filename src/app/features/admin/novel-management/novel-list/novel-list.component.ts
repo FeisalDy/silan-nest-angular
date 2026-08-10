@@ -1,60 +1,105 @@
-import { Column, TableComponent } from '@/app/shared/ui/table/containers/table/table.component';
-import { Component, inject, signal, TemplateRef, ViewChild } from '@angular/core';
-import { NovelsApiService } from '@/app/core/api/services/novels-api.service';
+import {
+    Column,
+    TableCellContext,
+    TableComponent,
+    TablePagination,
+} from '@/app/shared/ui/table/containers/table/table.component';
+import { Component, computed, inject, signal, TemplateRef, viewChild } from '@angular/core';
 import { Sort } from '@angular/material/sort';
+import { DatePipe } from '@angular/common';
+import { PageEvent } from '@angular/material/paginator';
+import { NovelManagementStore } from '../novel-management.store';
+import { NovelDto } from '@/app/core/api/models/novel.models';
+
 @Component({
     selector: 'app-novel-list',
-    imports: [TableComponent],
+    imports: [TableComponent, DatePipe],
     templateUrl: './novel-list.component.html',
     styleUrl: './novel-list.component.scss',
 })
 export class NovelListComponent {
-    novelsApiService = inject(NovelsApiService);
-    @ViewChild('createdAtCell') createdAtCell!: TemplateRef<any>;
+    readonly store = inject(NovelManagementStore);
 
-    sort = signal<{ sortBy?: string; sortOrder?: 'ASC' | 'DESC' }>({});
-    page = signal(1);
-    take = signal(10);
+    readonly createdAtCell = viewChild<TemplateRef<TableCellContext<NovelDto>>>('createdAtCell');
+    readonly actionsCell = viewChild<TemplateRef<TableCellContext<NovelDto>>>('actionsCell');
 
-    dataSource = signal<any[]>([]);
-    columns = signal<Column[]>([]);
+    readonly columns = signal<Column<NovelDto>[]>([]);
+    readonly tablePagination = signal<TablePagination | null>(null);
 
-    constructor() {}
+    readonly pagination = computed<TablePagination | null>(() => {
+        const pagination = this.store.pagination();
+
+        if (!pagination) {
+            return null;
+        }
+
+        return {
+            length: pagination.itemCount,
+            pageIndex: pagination.page - 1,
+            pageSize: pagination.take,
+            pageSizeOptions: [10, 25, 50],
+            showFirstLastButtons: true,
+        };
+    });
 
     ngAfterViewInit(): void {
         this.initializeColumns();
-        this.loadNovels();
+        this.store.loadNovels();
     }
 
     initializeColumns(): void {
         this.columns.set([
-            { field: 'title', label: 'Title' },
-            { field: 'author.name', label: 'Author' },
-            { field: 'createdAt', label: 'Created At', cellRef: this.createdAtCell },
+            {
+                id: 'title',
+                field: 'title',
+                label: 'Title',
+            },
+            {
+                id: 'author',
+                field: 'author.name',
+                label: 'Author',
+            },
+            {
+                id: 'createdAt',
+                field: 'createdAt',
+                label: 'Created At',
+                cellRef: this.createdAtCell(),
+            },
+            {
+                id: 'actions',
+                label: 'Actions',
+                cellRef: this.actionsCell(),
+            },
         ]);
-    }
-
-    async loadNovels(): Promise<void> {
-        try {
-            const response = await this.novelsApiService.paginateNovels({
-                page: this.page(),
-                take: this.take(),
-                order: this.sort().sortOrder,
-            });
-            this.dataSource.set(response.data);
-        } catch (error) {
-            console.error('Failed to fetch novels:', error);
-        }
     }
 
     onSortTable(sortEvent: Sort): void {
         const sortOrder = sortEvent.direction.toUpperCase() as 'ASC' | 'DESC' | '';
 
-        this.sort.set({
-            sortBy: sortEvent.active,
-            sortOrder: sortOrder || undefined,
-        });
-
-        this.loadNovels();
+        this.store.setSort(sortEvent.active, sortOrder || undefined);
     }
+
+    onPageChange(pageEvent: PageEvent): void {
+        this.store.setPage(pageEvent.pageIndex + 1);
+        this.store.setTake(pageEvent.pageSize);
+    }
+
+    getPagination(): TablePagination | null {
+        const pagination = this.store.pagination();
+
+        if (!pagination) {
+            return null;
+        }
+
+        return {
+            length: pagination.itemCount,
+            pageIndex: pagination.page - 1,
+            pageSize: pagination.take,
+            pageSizeOptions: [10, 25, 50],
+            showFirstLastButtons: true,
+        };
+    }
+
+    editNovel(novel: NovelDto): void {}
+    deleteNovel(novel: NovelDto): void {}
 }
