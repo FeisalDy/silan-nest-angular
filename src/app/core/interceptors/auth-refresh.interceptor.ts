@@ -19,7 +19,7 @@ export const authRefreshInterceptor: HttpInterceptorFn = (req, next) => {
 
             if (error.status === 401 && isAuthEndpoint) {
                 if (req.url.includes('/auth/refresh')) {
-                    authState.logout();
+                    authState.clearSession();
                 }
                 return throwError(() => error);
             }
@@ -36,7 +36,7 @@ export const authRefreshInterceptor: HttpInterceptorFn = (req, next) => {
                         }),
                         catchError((refreshError) => {
                             isRefreshing = false;
-                            authState.logout();
+                            authState.clearSession();
                             return throwError(() => refreshError);
                         }),
                     );

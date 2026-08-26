@@ -9,6 +9,7 @@
 </div>
 
 <ng-template #actionsCell let-row>
+    <button type="button" (click)="navigateToDetail(row)">Detail</button>
     <button type="button" (click)="editNovel(row)">Edit</button>
 
     <button type="button" (click)="deleteNovel(row)">Delete</button>

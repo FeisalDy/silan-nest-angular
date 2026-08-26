@@ -1,6 +1,6 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { catchError, firstValueFrom, map, throwError } from 'rxjs';
 
 import { API_BASE_URL, joinApiUrl } from '../api.config';
 import {
@@ -24,14 +24,22 @@ export class NovelsApiService {
     private readonly http = inject(HttpClient);
     private readonly apiBaseUrl = inject(API_BASE_URL);
 
-    async findOne(identifier: string): Promise<NovelDto> {
-        const novel = await firstValueFrom(
-            this.http.get<NovelDto>(joinApiUrl(this.apiBaseUrl, `/novels/${identifier}`)),
-        );
-
-        return normalizeNovelDto(novel, this.apiBaseUrl);
+    /**
+     * @deprecated Use `getByIdOrSlug` instead.
+     */
+    findOne(identifier: string) {
+        return this.getByIdOrSlug(identifier);
     }
 
+    getByIdOrSlug(identifier: string) {
+        return this.http
+            .get<NovelDto>(joinApiUrl(this.apiBaseUrl, `/novels/${identifier}`))
+            .pipe(map((data) => normalizeNovelDto(data, this.apiBaseUrl)));
+    }
+
+    /**
+     * @deprecated Use `list` instead.
+     */
     async findAll(query: NovelListQuery = {}): Promise<NovelListResponse> {
         const params = buildNovelQueryParams(query);
         const response = await firstValueFrom(
@@ -41,7 +49,13 @@ export class NovelsApiService {
         return normalizeNovelListResponse(response, query, this.apiBaseUrl);
     }
 
-    paginateNovels(query: NovelListQuery = {}): Promise<NovelListResponse> {
+    list(query: NovelListQuery = {}) {
+        const params = buildNovelQueryParams(query);
+
+        return this.http.get<NovelListResponse>(joinApiUrl(this.apiBaseUrl, '/novels'), { params });
+    }
+
+    paginateNovels(query: NovelListQuery = {}) {
         return this.findAll(query);
     }
 
@@ -105,26 +119,6 @@ export class NovelsApiService {
             chapterAddress.chapterNumber,
             chapterAddress.chapterSubNumber,
         );
-    }
-
-    async getImportJobStatus(jobId: string): Promise<ImportJobStatusDto> {
-        const payload = await firstValueFrom(
-            this.http.get<unknown>(joinApiUrl(this.apiBaseUrl, `/novels/import/${jobId}/status`)),
-        );
-
-        return normalizeImportJobStatus(payload, jobId);
-    }
-
-    async importNovel(file: File, source: ImportParserSource): Promise<ImportNovelResponse> {
-        const formData = new FormData();
-        formData.set('file', file);
-        formData.set('source', source);
-
-        const payload = await firstValueFrom(
-            this.http.post<unknown>(joinApiUrl(this.apiBaseUrl, '/novels/import'), formData),
-        );
-
-        return normalizeImportNovelResponse(payload);
     }
 }
 

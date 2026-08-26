@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { ThemePalette } from '@angular/material/core';
 

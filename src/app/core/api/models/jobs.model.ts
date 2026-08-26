@@ -1,6 +1,6 @@
 import { JobEntityType, JobStatus, JobType } from '../../constants/jobs.constant';
 import { ChapterDto } from './chapter.models';
-import { PaginationMeta } from './novel.models';
+import { PaginationMeta } from '@/app/shared/models/pagination.model';
 
 export type JobDto = {
     id: string;

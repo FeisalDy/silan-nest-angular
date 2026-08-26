@@ -13,7 +13,7 @@ export class AuthStateService {
     readonly isAuthenticated = computed(() => !!this.currentUserSignal());
     readonly userRole = computed(() => this.currentUserSignal()?.role ?? null);
 
-    async initializeApp(): Promise<void> {
+    async initializeApp() {
         try {
             const user = await this.authApi.getProfile();
             this.setUser(user);
@@ -22,7 +22,7 @@ export class AuthStateService {
         }
     }
 
-    async login(dto: LoginDto): Promise<void> {
+    async login(dto: LoginDto) {
         const { user } = await this.authApi.login(dto);
         this.setUser(user);
     }
@@ -31,11 +31,15 @@ export class AuthStateService {
         try {
             await this.authApi.logout();
         } finally {
-            this.setUser(null);
+            this.clearSession();
         }
     }
 
-    setUser(user: AuthUser | null): void {
+    setUser(user: AuthUser | null) {
         this.currentUserSignal.set(user);
+    }
+
+    clearSession(): void {
+        this.setUser(null);
     }
 }

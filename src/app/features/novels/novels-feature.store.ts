@@ -1,9 +1,9 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 
-import { ChapterDto } from '../../core/api/models/chapter.models';
-import { NovelDto, NovelListQuery, PaginationMeta } from '../../core/api/models/novel.models';
-import { NovelsApiService } from '../../core/api/services/novels-api.service';
-
+import { ChapterDto } from '@/app/core/api/models/chapter.models';
+import { NovelDto, NovelListQuery } from '@/app/core/api/models/novel.models';
+import { NovelsApiService } from '@/app/core/api/services/novels-api.service';
+import { PaginationMeta } from '@/app/shared/models/pagination.model';
 @Injectable({ providedIn: 'root' })
 export class NovelsFeatureStore {
     private readonly novelsApi = inject(NovelsApiService);
@@ -118,17 +118,19 @@ export class NovelsFeatureStore {
         this.detailLoading.set(true);
         this.detailError.set(null);
 
-        try {
-            const novel = await this.novelsApi.findOne(identifier);
-
-            this.selectedNovel.set(novel);
-        } catch {
-            this.selectedNovel.set(null);
-            this.novelChapters.set([]);
-            this.detailError.set('Unable to load this novel right now.');
-        } finally {
-            this.detailLoading.set(false);
-        }
+        this.novelsApi.findOne(identifier).subscribe({
+            next: (novel) => {
+                this.selectedNovel.set(novel);
+            },
+            error: () => {
+                this.selectedNovel.set(null);
+                this.novelChapters.set([]);
+                this.detailError.set('Unable to load this novel right now.');
+            },
+            complete: () => {
+                this.detailLoading.set(false);
+            },
+        });
     }
 
     async loadNovelChapters(identifier: string): Promise<void> {

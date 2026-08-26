@@ -83,27 +83,27 @@ export class AdminDashboardPage {
         this.isSubmittingImport.set(true);
         this.importMessage.set(null);
 
-        try {
-            const response = await this.novelsApi.importNovel(
-                file,
-                this.parserControl.getRawValue(),
-            );
+        // try {
+        //     const response = await this.novelsApi.importNovel(
+        //         file,
+        //         this.parserControl.getRawValue(),
+        //     );
 
-            if (response.jobId) {
-                await this.queueStore.trackJob(response.jobId);
-                this.importMessage.set(`Import queued. Job ID: ${response.jobId}`);
-            } else {
-                this.importMessage.set(
-                    response.message ?? 'Import submitted. Track the job when ID is available.',
-                );
-            }
+        //     if (response.jobId) {
+        //         await this.queueStore.trackJob(response.jobId);
+        //         this.importMessage.set(`Import queued. Job ID: ${response.jobId}`);
+        //     } else {
+        //         this.importMessage.set(
+        //             response.message ?? 'Import submitted. Track the job when ID is available.',
+        //         );
+        //     }
 
-            this.setSelectedFile(null);
-        } catch {
-            this.importMessage.set('Import request failed. Please try again.');
-        } finally {
-            this.isSubmittingImport.set(false);
-        }
+        //     this.setSelectedFile(null);
+        // } catch {
+        //     this.importMessage.set('Import request failed. Please try again.');
+        // } finally {
+        //     this.isSubmittingImport.set(false);
+        // }
     }
 
     private setSelectedFile(file: File | null): void {

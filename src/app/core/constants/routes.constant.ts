@@ -1,5 +1,4 @@
 export enum routes {
-    DASHBOARD = '/dashboard',
     LOGIN = '/login',
     REGISTER = '/register',
     PROFILE = '/profile',

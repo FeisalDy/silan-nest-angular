@@ -8,17 +8,21 @@ import { Component, computed, inject, signal, TemplateRef, viewChild } from '@an
 import { Sort } from '@angular/material/sort';
 import { DatePipe } from '@angular/common';
 import { PageEvent } from '@angular/material/paginator';
-import { NovelManagementStore } from '../novel-management.store';
 import { NovelDto } from '@/app/core/api/models/novel.models';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NovelListStore } from './novel-list.store';
 
 @Component({
     selector: 'app-novel-list',
     imports: [TableComponent, DatePipe],
     templateUrl: './novel-list.component.html',
     styleUrl: './novel-list.component.scss',
+    providers: [NovelListStore],
 })
 export class NovelListComponent {
-    readonly store = inject(NovelManagementStore);
+    private router = inject(Router);
+    private route = inject(ActivatedRoute);
+    readonly store = inject(NovelListStore);
 
     readonly createdAtCell = viewChild<TemplateRef<TableCellContext<NovelDto>>>('createdAtCell');
     readonly actionsCell = viewChild<TemplateRef<TableCellContext<NovelDto>>>('actionsCell');
@@ -42,12 +46,12 @@ export class NovelListComponent {
         };
     });
 
-    ngAfterViewInit(): void {
+    ngAfterViewInit() {
         this.initializeColumns();
         this.store.loadNovels();
     }
 
-    initializeColumns(): void {
+    initializeColumns() {
         this.columns.set([
             {
                 id: 'title',
@@ -73,33 +77,22 @@ export class NovelListComponent {
         ]);
     }
 
-    onSortTable(sortEvent: Sort): void {
+    onSortTable(sortEvent: Sort) {
         const sortOrder = sortEvent.direction.toUpperCase() as 'ASC' | 'DESC' | '';
 
-        this.store.setSort(sortEvent.active, sortOrder || undefined);
+        //TODO: Implement sorting logic in the store based on the sortEvent.active and sortOrder values
+
+        // this.store.setSort(sortEvent.active, sortOrder || undefined);
     }
 
-    onPageChange(pageEvent: PageEvent): void {
+    onPageChange(pageEvent: PageEvent) {
         this.store.setPage(pageEvent.pageIndex + 1);
         this.store.setTake(pageEvent.pageSize);
     }
 
-    getPagination(): TablePagination | null {
-        const pagination = this.store.pagination();
-
-        if (!pagination) {
-            return null;
-        }
-
-        return {
-            length: pagination.itemCount,
-            pageIndex: pagination.page - 1,
-            pageSize: pagination.take,
-            pageSizeOptions: [10, 25, 50],
-            showFirstLastButtons: true,
-        };
+    editNovel(novel: NovelDto) {}
+    deleteNovel(novel: NovelDto) {}
+    navigateToDetail(novel: NovelDto) {
+        this.router.navigate([novel.id], { relativeTo: this.route });
     }
-
-    editNovel(novel: NovelDto): void {}
-    deleteNovel(novel: NovelDto): void {}
 }

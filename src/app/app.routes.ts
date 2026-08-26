@@ -76,17 +76,29 @@ export const routes: Routes = [
             },
             {
                 path: 'novels',
-                loadComponent: () =>
-                    import('./features/admin/novel-management/novel-management.component').then(
-                        (m) => m.NovelManagementComponent,
-                    ),
-            },
-            {
-                path: 'novels/import',
-                loadComponent: () =>
-                    import('./features/admin/novel-management/novel-import/novel-import.component').then(
-                        (m) => m.NovelImportComponent,
-                    ),
+                children: [
+                    {
+                        path: '',
+                        loadComponent: () =>
+                            import('./features/admin/novel-management/novel-management.component').then(
+                                (m) => m.NovelManagementComponent,
+                            ),
+                    },
+                    {
+                        path: 'import',
+                        loadComponent: () =>
+                            import('./features/admin/novel-management/novel-import/novel-import.component').then(
+                                (m) => m.NovelImportComponent,
+                            ),
+                    },
+                    {
+                        path: ':id',
+                        loadComponent: () =>
+                            import('./features/admin/novel-management/novel-detail/novel-detail.component').then(
+                                (m) => m.NovelDetailComponent,
+                            ),
+                    },
+                ],
             },
         ],
     },

@@ -1,0 +1,39 @@
+<div class="novel-detail">
+    <!-- Grid column 1 -->
+    <div class="cover-container">
+        <img
+            class="cover"
+            [ngSrc]="store.novel()?.coverUrl || imageFallback.NOVEL_COVER_FALLBACK"
+            width="260"
+            height="390"
+            priority
+        />
+    </div>
+
+    <!-- Grid column 2 -->
+    <div class="content">
+        <!-- Flex -->
+        <header class="header">
+            <div>
+                <h1>{{ store.novel()?.title }}</h1>
+
+                <div class="author">{{ store.novel()?.author?.name }}</div>
+            </div>
+
+            <button>SHARE STORY</button>
+        </header>
+
+        <!-- Normal flow -->
+        <section class="abstract">
+            <div [innerHTML]="store.novel()?.synopsis"></div>
+        </section>
+
+        <!-- Grid -->
+        <section class="info">
+            <div class="info-item">...</div>
+            <div class="info-item">...</div>
+            <div class="info-item">...</div>
+            <div class="info-item">...</div>
+        </section>
+    </div>
+</div>

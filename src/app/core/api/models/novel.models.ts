@@ -1,3 +1,5 @@
+import { PaginationMeta } from '@/app/shared/models/pagination.model';
+
 export interface AuthorDto {
     id: string;
     name: string;
@@ -23,15 +25,6 @@ export interface NovelListQuery {
     q?: string;
     page?: number;
     take?: number;
-}
-
-export interface PaginationMeta {
-    page: number;
-    take: number;
-    itemCount: number;
-    pageCount: number;
-    hasPreviousPage: boolean;
-    hasNextPage: boolean;
 }
 
 export interface NovelListResponse {
