@@ -59,6 +59,10 @@ export class NovelsApiService {
         return this.findAll(query);
     }
 
+    delete(id: string) {
+        return this.http.delete<void>(joinApiUrl(this.apiBaseUrl, `/novels/${id}`));
+    }
+
     /**
      * @deprecated Use `listChaptersByNovelId` instead.
      */

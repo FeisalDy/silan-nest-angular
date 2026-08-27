@@ -111,6 +111,8 @@ import { PageEvent } from '@angular/material/paginator';
 import { NovelDto } from '@/app/core/api/models/novel.models';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NovelListStore } from './novel-list.store';
+import { ConfirmDialogService } from '@/app/shared/services/confirm-dialog.service';
+import { filter, switchMap } from 'rxjs';
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50] as const;
 
@@ -122,9 +124,10 @@ const PAGE_SIZE_OPTIONS = [10, 25, 50] as const;
     providers: [NovelListStore],
 })
 export class NovelListComponent {
-    private router = inject(Router);
-    private route = inject(ActivatedRoute);
+    #router = inject(Router);
+    #route = inject(ActivatedRoute);
     readonly store = inject(NovelListStore);
+    readonly #confirmDialog = inject(ConfirmDialogService);
 
     readonly createdAtCell = viewChild<TemplateRef<TableCellContext<NovelDto>>>('createdAtCell');
     readonly actionsCell = viewChild<TemplateRef<TableCellContext<NovelDto>>>('actionsCell');
@@ -137,8 +140,8 @@ export class NovelListComponent {
     ]);
 
     // URL is the source of truth
-    readonly #queryParamMap = toSignal(this.route.queryParamMap, {
-        initialValue: this.route.snapshot.queryParamMap,
+    readonly #queryParamMap = toSignal(this.#route.queryParamMap, {
+        initialValue: this.#route.snapshot.queryParamMap,
     });
 
     readonly page = computed(() => {
@@ -211,14 +214,37 @@ export class NovelListComponent {
     }
 
     editNovel(novel: NovelDto) {}
-    deleteNovel(novel: NovelDto) {}
+    deleteNovel(novel: NovelDto) {
+        this.#confirmDialog
+            .confirm({
+                title: 'Delete novel',
+                dialogText: `Delete "${novel.title}"? This cannot be undone.`,
+                submitButtonText: 'Delete',
+            })
+            .pipe(
+                filter((confirmed) => confirmed),
+                switchMap(() => this.store.deleteNovel(novel.id)),
+            )
+            .subscribe({
+                next: () => {
+                    const isLastItemOnPage = this.store.novels().length === 0;
+                    if (isLastItemOnPage && this.page() > 1) {
+                        this.#navigate({ page: this.page() - 1 });
+                    }
+                },
+                error: (err) => {
+                    /* toast/snackbar */
+                },
+            });
+    }
+
     navigateToDetail(novel: NovelDto) {
-        this.router.navigate([novel.id], { relativeTo: this.route });
+        this.#router.navigate([novel.id], { relativeTo: this.#route });
     }
 
     #navigate(params: Record<string, string | number | null>) {
-        this.router.navigate([], {
-            relativeTo: this.route,
+        this.#router.navigate([], {
+            relativeTo: this.#route,
             queryParams: params,
             queryParamsHandling: 'merge',
         });
