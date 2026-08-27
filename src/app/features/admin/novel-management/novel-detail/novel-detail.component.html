@@ -30,10 +30,18 @@
 
         <!-- Grid -->
         <section class="info">
-            <div class="info-item">...</div>
-            <div class="info-item">...</div>
-            <div class="info-item">...</div>
-            <div class="info-item">...</div>
+            <div class="info-item">{{ store.novel()?.chapterCount }}</div>
+            <div class="info-item">{{ store.novel()?.status }}</div>
+            <div class="info-item">{{ store.novel()?.languageCode }}</div>
         </section>
     </div>
+</div>
+
+<div class="list-container">
+    <app-table
+        [dataSource]="store.chapters()"
+        [displayedColumns]="columns()"
+        [pagination]="pagination()"
+        (page)="onPageChange($event)"
+    />
 </div>

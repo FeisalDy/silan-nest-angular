@@ -59,6 +59,9 @@ export class NovelsApiService {
         return this.findAll(query);
     }
 
+    /**
+     * @deprecated Use `listChaptersByNovelId` instead.
+     */
     async findChaptersByNovelId(
         novelId: string,
         query: NovelListQuery = {},
@@ -71,6 +74,15 @@ export class NovelsApiService {
         );
 
         return normalizeChapterListResponse(response);
+    }
+
+    listChaptersByNovelId(novelId: string, query: NovelListQuery = {}) {
+        const params = buildNovelQueryParams(query);
+
+        return this.http.get<ChapterListResponse>(
+            joinApiUrl(this.apiBaseUrl, `/novels/${novelId}/chapters`),
+            { params },
+        );
     }
 
     async getMainChapter(

@@ -18,6 +18,7 @@ export interface NovelDto {
     author?: AuthorDto | null;
     aliases?: string[];
     createdAt: string;
+    chapterCount?: number;
 }
 
 export interface NovelListQuery {
