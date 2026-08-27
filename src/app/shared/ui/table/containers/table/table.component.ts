@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -7,6 +6,7 @@ import {
     output,
     TemplateRef,
 } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
 import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
@@ -35,6 +35,18 @@ export interface TablePagination {
     hidePageSize?: boolean;
 }
 
+export interface RowClickEvent<T> {
+    row: T;
+    rowIndex: number;
+}
+
+export interface CellClickEvent<T> {
+    row: T;
+    value: unknown;
+    column: Column<T>;
+    rowIndex: number;
+}
+
 @Component({
     selector: 'app-table',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,6 +58,9 @@ export class TableComponent<T> {
     dataSource = input<readonly T[]>([]);
     displayedColumns = input<Column<T>[]>([]);
     pagination = input<TablePagination | null>(null);
+
+    rowClick = output<RowClickEvent<T>>();
+    cellClick = output<CellClickEvent<T>>();
 
     sort = output<Sort>();
     page = output<PageEvent>();
@@ -68,6 +83,18 @@ export class TableComponent<T> {
         }
 
         return current ?? '';
+    }
+
+    onRowClick(row: T, rowIndex: number): void {
+        this.rowClick.emit({ row, rowIndex });
+    }
+
+    onCellClick(event: MouseEvent, row: T, column: Column<T>, rowIndex: number): void {
+        // Prevent cell click from bubbling up to row click if needed
+        // event.stopPropagation();
+
+        const value = this.getFieldValue(row, column.field);
+        this.cellClick.emit({ row, value, column, rowIndex });
     }
 
     sortData(sortEvent: Sort): void {

@@ -1,0 +1,36 @@
+@if (editor) {
+    <div class="editor-toolbar">
+        <button
+            type="button"
+            (click)="editor.chain().focus().toggleBold().run()"
+            [class.active]="editor.isActive('bold')"
+        >
+            Bold
+        </button>
+        <button
+            type="button"
+            (click)="editor.chain().focus().toggleItalic().run()"
+            [class.active]="editor.isActive('italic')"
+        >
+            Italic
+        </button>
+        <button
+            type="button"
+            (click)="editor.chain().focus().toggleHeading({ level: 2 }).run()"
+            [class.active]="editor.isActive('heading', { level: 2 })"
+        >
+            H2
+        </button>
+        <button
+            type="button"
+            (click)="editor.chain().focus().toggleBlockquote().run()"
+            [class.active]="editor.isActive('blockquote')"
+        >
+            Quote
+        </button>
+    </div>
+}
+
+<!-- Use tiptap-editor-directive or tiptap-editor component from ngx-tiptap -->
+<tiptap-editor [editor]="editor" [ngModel]="content()" (ngModelChange)="contentChange.emit($event)">
+</tiptap-editor>

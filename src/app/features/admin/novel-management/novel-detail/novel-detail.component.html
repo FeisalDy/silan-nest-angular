@@ -43,5 +43,6 @@
         [displayedColumns]="columns()"
         [pagination]="pagination()"
         (page)="onPageChange($event)"
+        (rowClick)="onChapterSelect($event.row)"
     />
 </div>

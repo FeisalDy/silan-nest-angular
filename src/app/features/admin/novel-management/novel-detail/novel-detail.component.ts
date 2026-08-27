@@ -45,6 +45,7 @@ export class NovelDetailComponent {
     });
 
     readonly columns = signal<Column<ChapterDto>[]>([
+        { id: 'title', field: 'title', label: 'Title' },
         { id: 'volumeNumber', field: 'volumeNumber', label: 'Volume Number' },
         { id: 'chapterNumber', field: 'chapterNumber', label: 'Chapter Number' },
         { id: 'chapterSubNumber', field: 'chapterSubNumber', label: 'Chapter Sub Number' },
@@ -88,5 +89,10 @@ export class NovelDetailComponent {
             },
             queryParamsHandling: 'merge',
         });
+    }
+
+    onChapterSelect(chapter: ChapterDto) {
+        console.log('Selected chapter:', chapter);
+        this.#router.navigate(['chapters', chapter.id], { relativeTo: this.#route });
     }
 }

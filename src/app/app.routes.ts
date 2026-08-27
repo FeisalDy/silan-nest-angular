@@ -98,6 +98,13 @@ export const routes: Routes = [
                                 (m) => m.NovelDetailComponent,
                             ),
                     },
+                    {
+                        path: ':id/chapters/:chapterId',
+                        loadComponent: () =>
+                            import('./features/admin/novel-management/novel-detail/chapter-editor/chapter-editor.component').then(
+                                (m) => m.ChapterEditorComponent,
+                            ),
+                    },
                 ],
             },
         ],
