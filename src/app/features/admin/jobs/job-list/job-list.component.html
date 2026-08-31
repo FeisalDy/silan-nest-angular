@@ -1,0 +1,105 @@
+<div class="job-feed-container">
+    @for (job of store.jobs(); track job.id) {
+        <mat-card class="job-card" [ngClass]="'status-' + job.status">
+            <div class="job-header">
+                <div class="job-main-info">
+                    <!-- Status Indicator Dot/Badge -->
+                    <span class="status-indicator" [title]="job.status"></span>
+
+                    <div class="job-title-group">
+                        <span class="job-type">{{ formatJobType(job.type) }}</span>
+                        <span class="job-entity">
+                            {{ job.entityType }}: <code class="entity-id">{{ job.entityId }}</code>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Language Pair (Optional context) -->
+                @if (job.sourceLanguage || job.targetLanguage) {
+                    <div class="lang-badge">
+                        {{ job.sourceLanguage || 'auto' }} &rarr; {{ job.targetLanguage }}
+                    </div>
+                }
+
+                <!-- Status Pill & Timing -->
+                <div class="job-meta">
+                    <span class="status-pill">{{ job.status }}</span>
+                    <span class="time-ago">{{ getDisplayTime(job) }}</span>
+                </div>
+            </div>
+
+            @if (job.status === JobStatus.FAILED && job.errorMessage) {
+                <div class="error-banner">
+                    <mat-icon inline>error_outline</mat-icon>
+                    <span class="error-text">{{ job.errorMessage }}</span>
+                </div>
+            }
+
+            <mat-expansion-panel class="details-panel" flat>
+                <mat-expansion-panel-header class="details-header">
+                    <mat-panel-title>
+                        <span class="meta-item"
+                            >Attempts: <strong>{{ job.attempts }}</strong></span
+                        >
+
+                        @if (hasData(job.payload)) {
+                            <mat-chip-option disabled selectable="false" class="mini-chip"
+                                >Payload</mat-chip-option
+                            >
+                        }
+                        @if (hasData(job.result)) {
+                            <mat-chip-option disabled selectable="false" class="mini-chip"
+                                >Result</mat-chip-option
+                            >
+                        }
+                    </mat-panel-title>
+                </mat-expansion-panel-header>
+
+                <div class="details-content">
+                    <!-- Payload Section -->
+                    @if (hasData(job.payload)) {
+                        <div class="code-block-group">
+                            <span class="block-label">Payload</span>
+                            <pre class="code-block"><code>{{ job.payload | json }}</code></pre>
+                        </div>
+                    }
+
+                    <!-- Result Section -->
+                    @if (hasData(job.result)) {
+                        <div class="code-block-group">
+                            <span class="block-label">Result</span>
+                            <pre class="code-block"><code>{{ job.result | json }}</code></pre>
+                        </div>
+                    }
+
+                    <!-- Timestamps Grid -->
+                    <div class="timestamps-grid">
+                        <div><span>Created:</span> {{ job.createdAt | date: 'medium' }}</div>
+                        <div>
+                            <span>Started:</span>
+                            {{ job.startedAt ? (job.startedAt | date: 'medium') : '-' }}
+                        </div>
+                        <div><span>Ended:</span> {{ getEndTimestamp(job) }}</div>
+                    </div>
+                </div>
+            </mat-expansion-panel>
+        </mat-card>
+    } @empty {
+        <div class="empty-state">
+            <mat-icon>inbox</mat-icon>
+            <p>No background jobs found.</p>
+        </div>
+    }
+
+    @if (pagination(); as paginationState) {
+        <mat-paginator
+            [length]="paginationState.length"
+            [pageIndex]="paginationState.pageIndex"
+            [pageSize]="paginationState.pageSize"
+            [pageSizeOptions]="paginationState.pageSizeOptions"
+            [showFirstLastButtons]="true"
+            [hidePageSize]="false"
+            (page)="pageData($event)"
+        />
+    }
+</div>

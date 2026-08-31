@@ -11,17 +11,20 @@ import {
 } from '@/app/shared/ui/table/containers/table/table.component';
 import { ChapterDto } from '@/app/core/api/models/chapter.models';
 import { PageEvent } from '@angular/material/paginator';
+import { routes } from '@/app/core/constants/routes.constant';
+import { BreadcrumbComponent } from '@/app/shared/ui/breadcrumb/breadcrumb.component';
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50] as const;
 
 @Component({
     selector: 'app-novel-detail',
-    imports: [NgOptimizedImage, TableComponent],
+    imports: [NgOptimizedImage, TableComponent, BreadcrumbComponent],
     templateUrl: './novel-detail.component.html',
     styleUrl: './novel-detail.component.scss',
     providers: [NovelDetailStore],
 })
 export class NovelDetailComponent {
+    routes = routes;
     imageFallback = ImageFallback;
     store = inject(NovelDetailStore);
 
@@ -64,6 +67,11 @@ export class NovelDetailComponent {
         };
     });
 
+    readonly breadcrumbPath = computed(() => {
+        const novel = this.store.novel();
+        return novel ? `${routes.ADMIN_NOVELS}/${novel.title}` : '/';
+    });
+
     constructor() {
         effect(() => {
             const id = this.id();
@@ -92,7 +100,6 @@ export class NovelDetailComponent {
     }
 
     onChapterSelect(chapter: ChapterDto) {
-        console.log('Selected chapter:', chapter);
         this.#router.navigate(['chapters', chapter.id], { relativeTo: this.#route });
     }
 }

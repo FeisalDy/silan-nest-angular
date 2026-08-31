@@ -6,7 +6,13 @@
                 {{ crumb.label }}
             </a>
         } @else {
-            <a matButton *ngmDevBlockUiBreadcrumbItem [routerLink]="crumb.route" class="active">
+            <a
+                matButton
+                *ngmDevBlockUiBreadcrumbItem
+                [routerLink]="crumb.route"
+                class="active"
+                disabled
+            >
                 {{ crumb.label }}
             </a>
         }

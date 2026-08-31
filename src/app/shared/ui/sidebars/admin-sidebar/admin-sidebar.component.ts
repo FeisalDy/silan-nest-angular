@@ -124,20 +124,24 @@ const TREE_DATA: SidebarNode[] = [
         badgeColor: 'primary',
         children: [
             {
-                name: 'Active Jobs',
+                name: 'Jobs',
                 route: routes.ADMIN_JOBS,
             },
             {
+                name: 'Active Jobs',
+                route: routes.ADMIN_JOBS_ACTIVE,
+            },
+            {
                 name: 'Failed Jobs',
-                route: routes.ADMIN_FAILED_JOBS,
+                route: routes.ADMIN_JOBS_FAILED,
             },
             {
                 name: 'Workers',
-                route: routes.ADMIN_WORKERS,
+                route: routes.ADMIN_JOBS_WORKERS,
             },
             {
                 name: 'Metrics',
-                route: routes.ADMIN_JOB_METRICS,
+                route: routes.ADMIN_JOBS_METRICS,
             },
         ],
     },

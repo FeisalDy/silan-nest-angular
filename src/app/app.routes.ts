@@ -107,6 +107,27 @@ export const routes: Routes = [
                     },
                 ],
             },
+            {
+                path: 'jobs',
+                loadComponent: () =>
+                    import('./features/admin/jobs/jobs.component').then((m) => m.JobsComponent),
+                children: [
+                    {
+                        path: '',
+                        loadComponent: () =>
+                            import('./features/admin/jobs/job-list/job-list.component').then(
+                                (m) => m.JobListComponent,
+                            ),
+                    },
+                    {
+                        path: 'active',
+                        loadComponent: () =>
+                            import('./features/admin/jobs/job-active-list/job-active-list.component').then(
+                                (m) => m.JobActiveListComponent,
+                            ),
+                    },
+                ],
+            },
         ],
     },
     {

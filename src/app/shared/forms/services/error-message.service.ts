@@ -12,8 +12,6 @@ export class ErrorMessageService {
             return null;
         }
 
-        console.log('ErrorMessageService: Control errors:', errors);
-
         if (errors['required']) {
             return 'This field is required.';
         }

@@ -9,10 +9,11 @@
 </div>
 
 <ng-template #actionsCell let-row>
-    <button type="button" (click)="navigateToDetail(row)">Detail</button>
-    <button type="button" (click)="editNovel(row)">Edit</button>
-
-    <button type="button" (click)="deleteNovel(row)">Delete</button>
+    <div class="space-x-1">
+        <button type="button" (click)="navigateToDetail(row)">Detail</button>
+        <button type="button" (click)="editNovel(row)">Edit</button>
+        <button type="button" (click)="deleteNovel(row)">Delete</button>
+    </div>
 </ng-template>
 
 <ng-template #createdAtCell let-value="value">

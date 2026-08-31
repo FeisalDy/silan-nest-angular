@@ -114,7 +114,7 @@ import { NovelListStore } from './novel-list.store';
 import { ConfirmDialogService } from '@/app/shared/services/confirm-dialog.service';
 import { filter, switchMap } from 'rxjs';
 
-const PAGE_SIZE_OPTIONS = [10, 25, 50] as const;
+const PAGE_SIZE_OPTIONS = [10, 25, 50];
 
 @Component({
     selector: 'app-novel-list',

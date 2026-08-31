@@ -1,0 +1,19 @@
+<app-table
+    [dataSource]="store.jobs()"
+    [displayedColumns]="columns()"
+    [pagination]="pagination()"
+    (page)="onPageChange($event)"
+/>
+
+<ng-template #createdAtCell let-value="value">
+    {{ value | date: 'short' }}
+</ng-template>
+<ng-template #startedAtCell let-value="value">
+    {{ value | date: 'short' }}
+</ng-template>
+<ng-template #completedAtCell let-value="value">
+    {{ value | date: 'short' }}
+</ng-template>
+<ng-template #failedAtCell let-value="value">
+    {{ value | date: 'short' }}
+</ng-template>

@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { API_BASE_URL } from '../api.config';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import {
     ImportNovelRequest,
     ImportNovelResponse,
@@ -18,8 +18,17 @@ export class JobsApiService {
     private readonly http = inject(HttpClient);
     private readonly apiBaseUrl = inject(API_BASE_URL);
 
+    /**
+     * @deprecated Use `list` instead.
+     */
     findAll(query: JobListQuery) {
         return this.http.get<JobListResponse>(`${this.apiBaseUrl}/jobs`, { params: query });
+    }
+
+    list(query: JobListQuery) {
+        return this.http.get<JobListResponse>(`${this.apiBaseUrl}/jobs`, {
+            params: this.#toHttpParams(query),
+        });
     }
 
     importNovel(request: ImportNovelRequest) {
@@ -63,5 +72,21 @@ export class JobsApiService {
     getFormatIds() {
         // TODO: Replace with HTTP call when backend is ready.
         return of(['default', 'wuxiaworld', 'novelupdates', 'syosetu', 'webnovel', 'royalroad']);
+    }
+
+    #toHttpParams(query?: JobListQuery) {
+        let params = new HttpParams();
+
+        if (!query) {
+            return params;
+        }
+
+        Object.entries(query).forEach(([key, value]) => {
+            if (value !== undefined && value !== null) {
+                params = params.set(key, String(value));
+            }
+        });
+
+        return params;
     }
 }
